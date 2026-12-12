@@ -1,0 +1,76 @@
+# Dépenses cozy
+
+Petite app Android pour noter ses dépenses au fil de la journée : un montant,
+une raison, et un smiley qui fait la tête quand ça coûte cher.
+Tons crème, quelques touches de vert sauge.
+
+## Où en est-on
+
+| Étape | Contenu | État |
+|---|---|---|
+| 1 | Projet, thème, base de données, ajout rapide, écran du jour avec smileys | ✅ |
+| 2 | Swipe modifier / supprimer, correction de catégorie (apprise) | à venir |
+| 3 | Calendrier mois / semaine | à venir |
+| 4 | Répartition jour / semaine / mois | à venir |
+| 5 | Réglages des seuils et expressions des smileys | à venir |
+| 6 | Widget écran d'accueil + popup d'ajout | à venir |
+| 7 | Finitions | à venir |
+
+## Installer l'APK sur le téléphone
+
+À chaque push, GitHub Actions lance les tests puis construit l'APK.
+Il est publié dans la pré-release **`apk-<nom-de-la-branche>`** (onglet
+*Releases* du dépôt), toujours à jour avec le dernier commit de la branche.
+
+1. Depuis le téléphone, ouvrir la release de la branche et toucher le `.apk`.
+2. Autoriser l'installation depuis le navigateur si Android le demande.
+3. Pour que les mises à jour s'installent par-dessus (et gardent les données),
+   les APK doivent tous être signés avec la même clé. Elle se configure une
+   fois dans *Settings › Secrets and variables › Actions* du dépôt :
+   - `ANDROID_KEYSTORE_BASE64` : le fichier `.keystore` encodé en base64 ;
+   - `ANDROID_KEYSTORE_PASSWORD` : son mot de passe ;
+   - `ANDROID_KEY_ALIAS` : l'alias de la clé.
+
+   Sans ces secrets, l'APK est signé avec une clé de debug différente à chaque
+   construction : il faut alors désinstaller l'app avant chaque mise à jour.
+
+## Organisation du code
+
+```
+lib/
+├── main.dart                 # point d'entrée de l'app
+├── app/                      # thème, barre du bas, providers Riverpod
+├── core/
+│   ├── db/                   # base SQLite (Drift) + données de départ
+│   ├── money.dart            # centimes ↔ « 12,50 € », pavé numérique
+│   ├── smiley_scale.dart     # montant → humeur
+│   └── widgets/smiley.dart   # le smiley dessiné
+└── features/
+    ├── expenses/             # dépôt de données, catégorisation automatique
+    ├── today/                # écran du jour
+    └── quick_add/            # panneau d'ajout (réutilisé par le widget)
+```
+
+- Les montants sont stockés **en centimes** (entiers).
+- La catégorie est devinée à partir de mots-clés ; les corrections seront
+  apprises (`category_keywords.learned`).
+- Le code Drift généré (`database.g.dart`) est versionné. Après une
+  modification des tables : `dart run build_runner build`.
+
+## Développer
+
+```bash
+flutter pub get
+flutter test
+flutter run
+```
+
+Captures de référence (générées par le test d'interface) :
+
+```bash
+SCREENSHOTS=1 flutter test --update-goldens test/app_flow_test.dart
+```
+
+Polices : [Nunito](https://fonts.google.com/specimen/Nunito) et
+[Fraunces](https://fonts.google.com/specimen/Fraunces), licence SIL OFL
+(fichiers dans `assets/fonts/`).

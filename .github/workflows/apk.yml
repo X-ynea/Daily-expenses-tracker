@@ -1,0 +1,83 @@
+name: APK
+
+# À chaque push, sur n'importe quelle branche : tests, puis APK.
+# L'APK est publié dans une pré-release « apk-<branche> », toujours à jour
+# avec le dernier commit de la branche, téléchargeable depuis le téléphone.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+
+      - name: Dépendances
+        run: flutter pub get
+
+      - name: Analyse
+        run: flutter analyze
+
+      - name: Tests
+        run: flutter test
+
+      - name: Clé de signature (si les secrets sont configurés)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::Pas de clé configurée : APK signé avec une clé de debug (il faudra désinstaller avant chaque mise à jour)."
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/upload.keystore
+          {
+            echo "storeFile=upload.keystore"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > android/key.properties
+
+      - name: Construire l'APK
+        run: flutter build apk --release
+
+      - name: Publier l'APK de la branche
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="${GITHUB_REF_NAME//\//-}"
+          TAG="apk-${BRANCH}"
+          APK="depenses-${BRANCH}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$APK"
+          gh release delete "$TAG" --cleanup-tag --yes || true
+          gh release create "$TAG" "$APK" \
+            --target "$GITHUB_SHA" \
+            --prerelease \
+            --title "APK · ${GITHUB_REF_NAME}" \
+            --notes "Dernier APK de la branche \`${GITHUB_REF_NAME}\` (commit ${GITHUB_SHA::7}). Ouvre ce lien depuis le téléphone et touche le fichier .apk pour l'installer."
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: depenses-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 14

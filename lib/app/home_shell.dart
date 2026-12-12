@@ -1,0 +1,196 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../features/quick_add/quick_add_panel.dart';
+import '../features/today/today_screen.dart';
+import 'theme.dart';
+
+/// Écran principal : les onglets + la barre du bas avec le bouton +.
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _tab = 0;
+
+  static const _tabs = [
+    (Icons.sentiment_satisfied_alt_rounded, 'Jour'),
+    (Icons.calendar_month_rounded, 'Calendrier'),
+    (Icons.pie_chart_outline_rounded, 'Répartition'),
+    (Icons.tune_rounded, 'Réglages'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _tab,
+        children: const [
+          TodayScreen(),
+          _ComingSoon('Le calendrier arrive à l\'étape 3.'),
+          _ComingSoon('La répartition arrive à l\'étape 4.'),
+          _ComingSoon('Les réglages des smileys arrivent à l\'étape 5.'),
+        ],
+      ),
+      bottomNavigationBar: _BottomBar(
+        current: _tab,
+        tabs: _tabs,
+        onSelect: (i) => setState(() => _tab = i),
+        onAdd: () => showQuickAdd(context),
+      ),
+    );
+  }
+}
+
+class _BottomBar extends StatelessWidget {
+  const _BottomBar({
+    required this.current,
+    required this.tabs,
+    required this.onSelect,
+    required this.onAdd,
+  });
+
+  final int current;
+  final List<(IconData, String)> tabs;
+  final ValueChanged<int> onSelect;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget tab(int i) => Expanded(
+      child: _TabButton(
+        icon: tabs[i].$1,
+        label: tabs[i].$2,
+        selected: i == current,
+        onTap: () => onSelect(i),
+      ),
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Cozy.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+        boxShadow: [
+          BoxShadow(
+            color: Cozy.ink.withValues(alpha: 0.08),
+            blurRadius: 18,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 84,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            child: Row(
+              children: [
+                tab(0),
+                tab(1),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Tooltip(
+                    message: 'Ajouter une dépense',
+                    child: Material(
+                      color: Cozy.sage,
+                      shape: const CircleBorder(),
+                      elevation: 3,
+                      shadowColor: Cozy.sage.withValues(alpha: 0.5),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: onAdd,
+                        child: const SizedBox.square(
+                          dimension: 56,
+                          child: Icon(
+                            Icons.add_rounded,
+                            color: Cozy.onSage,
+                            size: 30,
+                            semanticLabel: 'Ajouter une dépense',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                tab(2),
+                tab(3),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TabButton extends StatelessWidget {
+  const _TabButton({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? Cozy.onSage : Cozy.muted;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
+          decoration: BoxDecoration(
+            color: selected ? Cozy.sage : Colors.transparent,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: color, size: 24),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  style: nunito(11, weight: selected ? 800 : 700, color: color),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ComingSoon extends StatelessWidget {
+  const _ComingSoon(this.message);
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: nunito(16, weight: 700, color: Cozy.muted),
+        ),
+      ),
+    );
+  }
+}
