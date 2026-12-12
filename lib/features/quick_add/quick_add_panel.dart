@@ -25,12 +25,15 @@ Future<void> showQuickAdd(BuildContext context, {ExpenseEntry? editing}) {
 }
 
 /// Le panneau d'ajout : montant (pavé numérique), raison, catégorie devinée.
-/// Il sera réutilisé tel quel par la popup du widget (étape 6).
+/// Il sert aussi à la popup du widget d'écran d'accueil.
 class QuickAddPanel extends ConsumerStatefulWidget {
-  const QuickAddPanel({super.key, this.onDone, this.editing});
+  const QuickAddPanel({super.key, this.onDone, this.onClose, this.editing});
 
   /// Appelé après l'enregistrement ; par défaut, ferme le panneau.
   final VoidCallback? onDone;
+
+  /// Appelé par la croix ; par défaut, ferme le panneau.
+  final VoidCallback? onClose;
 
   /// La dépense à modifier, ou null pour en ajouter une.
   final ExpenseEntry? editing;
@@ -178,7 +181,9 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
                   ),
                   IconButton(
                     tooltip: 'Fermer',
-                    onPressed: () => Navigator.of(context).maybePop(),
+                    onPressed:
+                        widget.onClose ??
+                        () => Navigator.of(context).maybePop(),
                     icon: const Icon(Icons.close_rounded, size: 20),
                     style: IconButton.styleFrom(
                       backgroundColor: Cozy.card,

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Smiley « Ravi » (style Ronds), avant que l'app n'ait envoyé le sien. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="40dp"
+    android:height="40dp"
+    android:viewportWidth="40"
+    android:viewportHeight="40">
+    <path android:fillColor="#FFD5E0BE"
+        android:pathData="M20,1a19,19 0 1,0 0.001,0z" />
+    <path android:fillColor="#FF4A3B32"
+        android:pathData="M14.5,14a2,2 0 1,0 0.001,0zM25.5,14a2,2 0 1,0 0.001,0z" />
+    <path android:strokeColor="#FF4A3B32"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M13,23Q20,30 27,23" />
+</vector>

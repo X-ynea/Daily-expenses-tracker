@@ -5,19 +5,34 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/home_shell.dart';
 import 'app/theme.dart';
+import 'features/home_widget/widget_sync.dart';
+import 'features/quick_add/quick_add_app.dart';
 
-Future<void> main() async {
+Future<void> _setUp() async {
   WidgetsFlutterBinding.ensureInitialized();
   Intl.defaultLocale = 'fr_FR';
   await initializeDateFormatting('fr_FR');
+}
+
+Future<void> main() async {
+  await _setUp();
   runApp(const ProviderScope(child: CozyApp()));
 }
 
-class CozyApp extends StatelessWidget {
+/// Point d'entrée de la popup du widget (QuickAddActivity, côté Android).
+@pragma('vm:entry-point')
+Future<void> quickAddMain() async {
+  await _setUp();
+  runApp(const ProviderScope(child: QuickAddApp()));
+}
+
+class CozyApp extends ConsumerWidget {
   const CozyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Garde le widget d'écran d'accueil à jour tant que l'app est ouverte.
+    ref.watch(homeWidgetUpdaterProvider);
     return MaterialApp(
       title: 'Dépenses',
       debugShowCheckedModeBanner: false,

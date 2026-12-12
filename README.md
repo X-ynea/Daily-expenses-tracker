@@ -13,7 +13,7 @@ Tons crème, quelques touches de vert sauge.
 | 3 | Calendrier semaine / mois / année avec un smiley par case ; toucher un jour affiche ses dépenses en dessous | ✅ |
 | 4 | Répartition jour / semaine / mois : jauge par catégorie, comparaison avec la période d'avant, catégories dépliables | ✅ |
 | 5 | Réglages : style des smileys (ronds, feuilles, chats, étoiles) et seuils des humeurs pour une dépense, un jour et un mois | ✅ |
-| 6 | Widget écran d'accueil + popup d'ajout | à venir |
+| 6 | Widget écran d'accueil : pastille avec le smiley du jour, un tap ouvre la popup d'ajout | ✅ |
 | 7 | Finitions | à venir |
 
 ## Installer l'APK sur le téléphone
@@ -34,6 +34,18 @@ Il est publié dans la pré-release **`apk-<nom-de-la-branche>`** (onglet
    Sans ces secrets, l'APK est signé avec une clé de debug différente à chaque
    construction : il faut alors désinstaller l'app avant chaque mise à jour.
 
+
+### Ajouter le widget
+
+Appui long sur l'écran d'accueil › **Widgets** › **Dépenses** › **Ajout
+rapide**, puis le poser où tu veux. La pastille montre le smiley du jour ; un
+tap ouvre la popup d'ajout, sans ouvrir l'app.
+
+Côté code : `QuickAddWidgetProvider.kt` (la pastille) ouvre
+`QuickAddActivity.kt`, une fenêtre transparente qui lance le point d'entrée
+Dart `quickAddMain` (`lib/main.dart`). L'image du smiley est dessinée par
+l'app (`lib/features/home_widget/widget_sync.dart`).
+
 ## Organisation du code
 
 ```
@@ -51,7 +63,8 @@ lib/
     ├── calendar/             # calendrier semaine / mois / année
     ├── breakdown/            # répartition par catégorie
     ├── settings/             # réglages : style des smileys, seuils
-    └── quick_add/            # panneau d'ajout (réutilisé par le widget)
+    ├── home_widget/          # mise à jour de la pastille d'écran d'accueil
+    └── quick_add/            # panneau d'ajout, et popup ouverte par le widget
 ```
 
 - Les montants sont stockés **en centimes** (entiers).

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Ajout rapide</string>
+    <string name="widget_description">Une pastille avec le smiley du jour : touche-la pour noter une dépense.</string>
+    <string name="widget_add_expense">Ajouter une dépense</string>
+</resources>

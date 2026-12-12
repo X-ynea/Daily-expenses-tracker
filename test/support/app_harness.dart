@@ -55,7 +55,10 @@ class AppHarness {
 
   ExpenseRepository get repo => ExpenseRepository(db);
 
-  static Future<AppHarness> start(WidgetTester tester) async {
+  static Future<AppHarness> start(
+    WidgetTester tester, {
+    Widget app = const CozyApp(),
+  }) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -69,7 +72,7 @@ class AppHarness {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [databaseProvider.overrideWithValue(db)],
-        child: const CozyApp(),
+        child: app,
       ),
     );
     await settle(tester);

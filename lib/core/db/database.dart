@@ -71,7 +71,15 @@ class Settings extends Table {
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
-    : super(executor ?? driftDatabase(name: 'depenses_cozy'));
+    : super(
+        executor ??
+            driftDatabase(
+              name: 'depenses_cozy',
+              // La popup du widget tourne dans un autre moteur Flutter : les
+              // deux partagent la même connexion, et donc les mises à jour.
+              native: const DriftNativeOptions(shareAcrossIsolates: true),
+            ),
+      );
 
   @override
   int get schemaVersion => 1;

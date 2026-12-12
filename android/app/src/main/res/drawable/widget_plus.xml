@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Badge « + » : rond sauge, anneau crème. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="22"
+    android:viewportHeight="22">
+    <path android:fillColor="#FFFBF6EE"
+        android:pathData="M11,0a11,11 0 1,0 0.001,0z" />
+    <path android:fillColor="#FF56633F"
+        android:pathData="M11,2a9,9 0 1,0 0.001,0z" />
+    <path android:strokeColor="#FFF7ECDC"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:pathData="M11,7L11,15M7,11L15,11" />
+</vector>
