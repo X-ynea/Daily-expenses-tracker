@@ -41,6 +41,13 @@ final dayEntriesProvider = StreamProvider.family<List<ExpenseEntry>, DateTime>(
   (ref, day) => ref.watch(expenseRepositoryProvider).watchDay(day),
 );
 
+/// Les dépenses d'une période (début inclus, fin exclue).
+final rangeEntriesProvider =
+    StreamProvider.family<List<ExpenseEntry>, (DateTime, DateTime)>(
+      (ref, range) =>
+          ref.watch(expenseRepositoryProvider).watchRange(range.$1, range.$2),
+    );
+
 /// Les dépenses du jour affiché sur l'écran « Aujourd'hui ».
 final dayExpensesProvider = Provider<AsyncValue<List<ExpenseEntry>>>(
   (ref) => ref.watch(dayEntriesProvider(ref.watch(selectedDayProvider))),

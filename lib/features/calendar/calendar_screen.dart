@@ -6,10 +6,12 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/money.dart';
 import '../../core/smiley_scale.dart';
+import '../../core/widgets/segmented_toggle.dart';
 import '../../core/widgets/smiley.dart';
 import '../expenses/expense_repository.dart' show startOfDay;
 import '../expenses/expense_tile.dart';
 import 'calendar_math.dart';
+import 'period_label.dart';
 
 /// Calendrier : semaine (une ligne de cases), mois (grille), année (12 mois).
 /// Les cases montrent un smiley ; toucher un jour affiche en dessous son
@@ -78,7 +80,15 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
         children: [
           Text('Calendrier', style: fraunces(32)),
           const SizedBox(height: 12),
-          _ModeToggle(mode: _mode, onChanged: _setMode),
+          SegmentedToggle(
+            options: const {
+              CalendarMode.week: 'Semaine',
+              CalendarMode.month: 'Mois',
+              CalendarMode.year: 'Année',
+            },
+            selected: _mode,
+            onChanged: _setMode,
+          ),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -92,7 +102,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 child: Column(
                   children: [
                     Text(
-                      _periodLabel(period),
+                      periodLabel(_mode, period, today: today),
                       textAlign: TextAlign.center,
                       style: nunito(17, weight: 800),
                     ),
@@ -146,73 +156,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
                 ),
               ),
           ],
-        ],
-      ),
-    );
-  }
-
-  String _periodLabel(Period p) {
-    switch (_mode) {
-      case CalendarMode.year:
-        return '${p.start.year}';
-      case CalendarMode.month:
-        return toBeginningOfSentenceCase(
-          DateFormat('MMMM y', 'fr_FR').format(p.start),
-        );
-      case CalendarMode.week:
-        final last = p.end.subtract(const Duration(days: 1));
-        final sameMonth = p.start.month == last.month;
-        final from = DateFormat(
-          sameMonth ? 'd' : 'd MMM',
-          'fr_FR',
-        ).format(p.start);
-        return '$from – ${DateFormat('d MMMM', 'fr_FR').format(last)}';
-    }
-  }
-}
-
-class _ModeToggle extends StatelessWidget {
-  const _ModeToggle({required this.mode, required this.onChanged});
-
-  final CalendarMode mode;
-  final ValueChanged<CalendarMode> onChanged;
-
-  static const _labels = {
-    CalendarMode.week: 'Semaine',
-    CalendarMode.month: 'Mois',
-    CalendarMode.year: 'Année',
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Cozy.card,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Row(
-        children: [
-          for (final MapEntry(key: m, value: label) in _labels.entries)
-            Expanded(
-              child: Semantics(
-                selected: m == mode,
-                button: true,
-                child: GestureDetector(
-                  onTap: () => onChanged(m),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    height: 38,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: m == mode ? Cozy.surface : Colors.transparent,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Text(label, style: nunito(15, weight: 800)),
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );

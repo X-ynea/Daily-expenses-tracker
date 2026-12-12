@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/breakdown/breakdown_screen.dart';
 import '../features/calendar/calendar_screen.dart';
 import '../features/quick_add/quick_add_panel.dart';
 import '../features/today/today_screen.dart';
@@ -28,7 +29,7 @@ class HomeShell extends ConsumerWidget {
         children: const [
           TodayScreen(),
           CalendarScreen(),
-          _ComingSoon('La répartition arrive à l\'étape 4.'),
+          BreakdownScreen(),
           _ComingSoon('Les réglages des smileys arrivent à l\'étape 5.'),
         ],
       ),

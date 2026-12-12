@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/money.dart';
 import '../../core/smiley_scale.dart';
+import '../../core/widgets/category_gauge.dart';
 import '../../core/widgets/smiley.dart';
 import '../expenses/expense_repository.dart';
 import '../expenses/expense_tile.dart';
@@ -204,7 +205,7 @@ class _TotalCard extends StatelessWidget {
           ),
           if (byCategory.isNotEmpty) ...[
             const SizedBox(height: 14),
-            _CategoryGauge(totals: byCategory, total: total),
+            CategoryGauge(totals: byCategory, total: total),
             const SizedBox(height: 12),
             Wrap(
               spacing: 14,
@@ -214,7 +215,7 @@ class _TotalCard extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _Dot(color: Color(t.category.color)),
+                      ColorDot(color: Color(t.category.color)),
                       const SizedBox(width: 6),
                       Text(
                         '${t.category.name} · ${formatEuros(t.cents)}',
@@ -229,52 +230,6 @@ class _TotalCard extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Jauge horizontale découpée par catégorie.
-class _CategoryGauge extends StatelessWidget {
-  const _CategoryGauge({required this.totals, required this.total});
-
-  final List<CategoryTotal> totals;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 14,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, t) in totals.indexed) ...[
-            if (i > 0) const SizedBox(width: 3),
-            Expanded(
-              // Au moins 1 pour qu'une toute petite dépense reste visible.
-              flex: (t.cents * 1000 ~/ total).clamp(1, 1000),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Color(t.category.color),
-                  borderRadius: BorderRadius.circular(5),
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _Dot extends StatelessWidget {
-  const _Dot({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 10,
-    height: 10,
-    decoration: BoxDecoration(color: color, shape: BoxShape.circle),
-  );
 }
 
 class _EmptyDay extends StatelessWidget {

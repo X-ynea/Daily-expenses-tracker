@@ -30,7 +30,12 @@ class ExpenseRepository {
   /// Les dépenses d'une journée, les plus récentes en premier.
   Stream<List<ExpenseEntry>> watchDay(DateTime day) {
     final start = startOfDay(day);
-    final end = start.add(const Duration(days: 1));
+    return watchRange(start, DateTime(start.year, start.month, start.day + 1));
+  }
+
+  /// Les dépenses entre [start] (inclus) et [end] (exclu), les plus récentes
+  /// d'abord.
+  Stream<List<ExpenseEntry>> watchRange(DateTime start, DateTime end) {
     final query =
         _db.select(_db.expenses).join([
             innerJoin(

@@ -80,4 +80,14 @@ void main() {
       {DateTime(2026, 3): 350, DateTime(2026, 4): 40},
     );
   });
+
+  test('le jour seul et le jour précédent', () {
+    final d = Period.of(CalendarMode.day, DateTime(2026, 3, 1, 15));
+    expect(d.start, DateTime(2026, 3, 1));
+    expect(d.end, DateTime(2026, 3, 2));
+    expect(
+      shiftAnchor(CalendarMode.day, DateTime(2026, 3, 1), -1),
+      DateTime(2026, 2, 28),
+    );
+  });
 }

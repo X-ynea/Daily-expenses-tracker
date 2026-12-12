@@ -3,7 +3,7 @@ library;
 
 import '../expenses/expense_repository.dart' show startOfDay;
 
-enum CalendarMode { week, month, year }
+enum CalendarMode { day, week, month, year }
 
 /// Une période affichée : [start] inclus, [end] exclu.
 class Period {
@@ -24,7 +24,14 @@ class Period {
   factory Period.yearOf(DateTime day) =>
       Period(DateTime(day.year), DateTime(day.year + 1));
 
+  /// Le jour [day] seul.
+  factory Period.dayOf(DateTime day) {
+    final d = startOfDay(day);
+    return Period(d, DateTime(d.year, d.month, d.day + 1));
+  }
+
   factory Period.of(CalendarMode mode, DateTime day) => switch (mode) {
+    CalendarMode.day => Period.dayOf(day),
     CalendarMode.week => Period.weekOf(day),
     CalendarMode.month => Period.monthOf(day),
     CalendarMode.year => Period.yearOf(day),
@@ -65,6 +72,11 @@ class Period {
 /// La période précédente ou suivante (delta = -1 ou +1).
 DateTime shiftAnchor(CalendarMode mode, DateTime anchor, int delta) =>
     switch (mode) {
+      CalendarMode.day => DateTime(
+        anchor.year,
+        anchor.month,
+        anchor.day + delta,
+      ),
       CalendarMode.week => DateTime(
         anchor.year,
         anchor.month,
