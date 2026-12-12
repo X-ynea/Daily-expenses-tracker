@@ -4,6 +4,25 @@ Petite app Android pour noter ses dépenses au fil de la journée : un montant,
 une raison, et un smiley qui fait la tête quand ça coûte cher.
 Tons crème, quelques touches de vert sauge.
 
+## Mode d'emploi
+
+- **Ajouter une dépense** : le bouton **+** vert en bas, ou la pastille sur
+  l'écran d'accueil. Montant au pavé, raison (ou une suggestion), et c'est
+  tout : la catégorie est devinée. Le jour se change en touchant
+  « Aujourd'hui » sous le montant.
+- **Modifier** : toucher la dépense. **Supprimer** : la glisser vers la
+  gauche (« Annuler » pendant quelques secondes).
+- **Corriger une catégorie** : toucher son étiquette. Le choix est retenu
+  pour les prochaines dépenses avec la même raison.
+- **Jour** : le total, le smiley du jour et la jauge par catégorie ; les
+  flèches pour les jours d'avant. Le + ajoute au jour affiché.
+- **Calendrier** : semaine, mois ou année, un smiley par case ; toucher un
+  jour montre ses dépenses, toucher un mois l'ouvre.
+- **Répartition** : par catégorie, sur un jour, une semaine ou un mois, avec
+  la comparaison à la période d'avant.
+- **Réglages** : le style des smileys (ronds, feuilles, chats, étoiles) et
+  les seuils de chaque humeur, pour une dépense, un jour et un mois.
+
 ## Où en est-on
 
 | Étape | Contenu | État |
@@ -14,7 +33,7 @@ Tons crème, quelques touches de vert sauge.
 | 4 | Répartition jour / semaine / mois : jauge par catégorie, comparaison avec la période d'avant, catégories dépliables | ✅ |
 | 5 | Réglages : style des smileys (ronds, feuilles, chats, étoiles) et seuils des humeurs pour une dépense, un jour et un mois | ✅ |
 | 6 | Widget écran d'accueil : pastille avec le smiley du jour, un tap ouvre la popup d'ajout | ✅ |
-| 7 | Finitions | à venir |
+| 7 | Finitions : choix du jour d'une dépense, vibrations, messages et calendrier aux couleurs de l'app, version 1.0.0 | ✅ |
 
 ## Installer l'APK sur le téléphone
 

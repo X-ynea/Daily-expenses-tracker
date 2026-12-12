@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
@@ -14,20 +16,31 @@ import '../expenses/expense_repository.dart';
 
 /// Ouvre l'ajout rapide en bas de l'écran ; avec [editing], le même panneau
 /// sert à modifier une dépense existante.
-Future<void> showQuickAdd(BuildContext context, {ExpenseEntry? editing}) {
+Future<void> showQuickAdd(
+  BuildContext context, {
+  ExpenseEntry? editing,
+  DateTime? day,
+}) {
+  HapticFeedback.lightImpact();
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     barrierColor: Cozy.inkDeep.withValues(alpha: 0.45),
-    builder: (_) => QuickAddPanel(editing: editing),
+    builder: (_) => QuickAddPanel(editing: editing, day: day),
   );
 }
 
 /// Le panneau d'ajout : montant (pavé numérique), raison, catégorie devinée.
 /// Il sert aussi à la popup du widget d'écran d'accueil.
 class QuickAddPanel extends ConsumerStatefulWidget {
-  const QuickAddPanel({super.key, this.onDone, this.onClose, this.editing});
+  const QuickAddPanel({
+    super.key,
+    this.onDone,
+    this.onClose,
+    this.editing,
+    this.day,
+  });
 
   /// Appelé après l'enregistrement ; par défaut, ferme le panneau.
   final VoidCallback? onDone;
@@ -37,6 +50,9 @@ class QuickAddPanel extends ConsumerStatefulWidget {
 
   /// La dépense à modifier, ou null pour en ajouter une.
   final ExpenseEntry? editing;
+
+  /// Le jour proposé pour une nouvelle dépense (par défaut, aujourd'hui).
+  final DateTime? day;
 
   @override
   ConsumerState<QuickAddPanel> createState() => _QuickAddPanelState();
@@ -54,6 +70,11 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
   Category? _picked;
   bool _saving = false;
   Timer? _debounce;
+
+  /// Le jour de la dépense (on garde l'heure : celle d'origine, ou maintenant).
+  late DateTime _day = startOfDay(
+    widget.editing?.expense.createdAt ?? widget.day ?? DateTime.now(),
+  );
 
   @override
   void initState() {
@@ -122,6 +143,30 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
     if (picked != null && mounted) setState(() => _picked = picked);
   }
 
+  Future<void> _pickDay() async {
+    final today = startOfDay(DateTime.now());
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _day.isAfter(today) ? today : _day,
+      firstDate: DateTime(2020),
+      lastDate: today,
+      helpText: 'Jour de la dépense',
+    );
+    if (picked != null && mounted) setState(() => _day = startOfDay(picked));
+  }
+
+  String get _dayLabel {
+    final today = startOfDay(DateTime.now());
+    if (_day == today) return "Aujourd'hui";
+    if (_day == DateTime(today.year, today.month, today.day - 1)) return 'Hier';
+    return toBeginningOfSentenceCase(
+      DateFormat(
+        _day.year == today.year ? 'EEE d MMMM' : 'd MMM y',
+        'fr_FR',
+      ).format(_day),
+    );
+  }
+
   Future<void> _save() async {
     final cents = parseAmountInput(_amount);
     if (cents == 0 || _saving) return;
@@ -134,14 +179,18 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
         amountCents: cents,
         reason: _reason.text,
         categoryId: _picked?.id,
+        day: _day == startOfDay(editing.expense.createdAt) ? null : _day,
       );
     } else {
+      final now = DateTime.now();
       await repo.addExpense(
         amountCents: cents,
         reason: _reason.text,
         categoryId: _picked?.id,
+        at: _day == startOfDay(now) ? now : atDay(_day, now),
       );
     }
+    HapticFeedback.mediumImpact();
     if (!mounted) return;
     if (widget.onDone != null) {
       widget.onDone!();
@@ -213,7 +262,25 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
                   ),
                 ],
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 6),
+              Center(
+                child: Semantics(
+                  button: true,
+                  label: 'Jour : $_dayLabel, toucher pour changer',
+                  excludeSemantics: true,
+                  child: TextButton.icon(
+                    onPressed: _pickDay,
+                    icon: const Icon(Icons.event_rounded, size: 18),
+                    label: Text(_dayLabel),
+                    style: TextButton.styleFrom(
+                      foregroundColor: Cozy.muted,
+                      textStyle: nunito(14, weight: 800),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
               Text('Raison', style: nunito(13, weight: 800, color: Cozy.muted)),
               const SizedBox(height: 6),
               TextField(
@@ -372,7 +439,10 @@ class _NumPad extends StatelessWidget {
             borderRadius: BorderRadius.circular(16),
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
-              onTap: () => onKey(k),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                onKey(k);
+              },
               child: Center(
                 child: k == 'del'
                     ? const Icon(

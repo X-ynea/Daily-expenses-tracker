@@ -22,6 +22,10 @@ class CategoryTotal {
 
 DateTime startOfDay(DateTime d) => DateTime(d.year, d.month, d.day);
 
+/// Le jour de [day] à l'heure de [time].
+DateTime atDay(DateTime day, DateTime time) =>
+    DateTime(day.year, day.month, day.day, time.hour, time.minute, time.second);
+
 class ExpenseRepository {
   ExpenseRepository(this._db);
 
@@ -120,6 +124,7 @@ class ExpenseRepository {
     required int amountCents,
     required String reason,
     int? categoryId,
+    DateTime? day,
   }) async {
     final current = await (_db.select(
       _db.expenses,
@@ -142,6 +147,10 @@ class ExpenseRepository {
         reason: Value(cleanReason),
         categoryId: Value(category),
         categorySource: Value(source),
+        // Changer de jour garde l'heure de la dépense.
+        createdAt: day == null
+            ? const Value.absent()
+            : Value(atDay(day, current.createdAt)),
       ),
     );
   }

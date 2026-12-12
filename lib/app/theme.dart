@@ -73,6 +73,20 @@ ThemeData buildCozyTheme() {
       backgroundColor: Colors.transparent,
       elevation: 0,
     ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: Cozy.inkDeep,
+      contentTextStyle: nunito(14, weight: 700, color: Cozy.background),
+      actionTextColor: Cozy.caramel,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: Cozy.background,
+      headerBackgroundColor: Cozy.card,
+      headerForegroundColor: Cozy.ink,
+      todayBorder: const BorderSide(color: Cozy.sage, width: 1.5),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+    ),
     textSelectionTheme: const TextSelectionThemeData(
       cursorColor: Cozy.sage,
       selectionHandleColor: Cozy.sage,
