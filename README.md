@@ -10,9 +10,9 @@ Tons crème, quelques touches de vert sauge.
 |---|---|---|
 | 1 | Projet, thème, base de données, ajout rapide, écran du jour avec smileys | ✅ |
 | 2 | Toucher pour modifier, glisser pour supprimer (avec Annuler), correction de catégorie (apprise), logo | ✅ |
-| 3 | Calendrier mois / semaine, total par case, toucher un jour pour l'ouvrir | ✅ |
+| 3 | Calendrier semaine / mois / année avec un smiley par case ; toucher un jour affiche ses dépenses en dessous | ✅ |
 | 4 | Répartition jour / semaine / mois | à venir |
-| 5 | Réglages des seuils, expressions et styles des smileys (ronds, feuilles, chats, étoiles) | à venir |
+| 5 | Réglages des seuils (dépense, jour, mois), expressions et styles des smileys (ronds, feuilles, chats, étoiles) | à venir |
 | 6 | Widget écran d'accueil + popup d'ajout | à venir |
 | 7 | Finitions | à venir |
 
@@ -48,7 +48,7 @@ lib/
 └── features/
     ├── expenses/             # dépôt de données, catégorisation, choix de catégorie
     ├── today/                # écran du jour
-    ├── calendar/             # calendrier mois / semaine
+    ├── calendar/             # calendrier semaine / mois / année
     └── quick_add/            # panneau d'ajout (réutilisé par le widget)
 ```
 

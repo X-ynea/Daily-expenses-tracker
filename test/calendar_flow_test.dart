@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 
 import 'support/app_harness.dart';
 
@@ -37,21 +38,33 @@ void main() {
 
     await tester.tap(find.text('Calendrier').last);
     await settle(tester);
-    expect(find.textContaining('Total de '), findsOneWidget);
+    // Par défaut : le mois en cours, avec aujourd'hui sélectionné en dessous.
+    expect(find.text('Dépense ${now.day}'), findsOneWidget);
     await app.screenshot('calendrier_mois');
 
-    await tester.tap(find.text('Semaine'));
-    await settle(tester);
-    expect(find.text('Total de la semaine'), findsOneWidget);
-    await app.screenshot('calendrier_semaine');
-
-    // Toucher le 1er du mois ouvre ce jour sur l'onglet Jour.
-    await tester.tap(find.text('Mois'));
-    await settle(tester);
-    await tester.tap(find.text('1').first);
+    // Toucher le 1er affiche ses dépenses sous la grille.
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^\w+ 1 ')).first);
     await settle(tester);
     expect(find.text('Dépense 1'), findsOneWidget);
+
+    // La semaine reprend le jour sélectionné et le garde ouvert.
+    await tester.tap(find.text('Semaine'));
+    await settle(tester);
+    expect(find.text('Dépense 1'), findsOneWidget);
+    await app.screenshot('calendrier_semaine');
+
+    await tester.tap(find.text('Année'));
+    await settle(tester);
+    await app.screenshot('calendrier_annee');
+
+    // Toucher le mois en cours ouvre sa vue mois.
+    await tester.tap(find.bySemanticsLabel(RegExp('^${monthName(now)},')));
+    await settle(tester);
+    expect(find.text('Dépense ${now.day}'), findsOneWidget);
 
     await app.stop();
   });
 }
+
+String monthName(DateTime d) =>
+    toBeginningOfSentenceCase(DateFormat('MMMM', 'fr_FR').format(d));

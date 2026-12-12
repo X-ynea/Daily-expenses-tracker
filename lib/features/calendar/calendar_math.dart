@@ -3,7 +3,7 @@ library;
 
 import '../expenses/expense_repository.dart' show startOfDay;
 
-enum CalendarMode { week, month }
+enum CalendarMode { week, month, year }
 
 /// Une période affichée : [start] inclus, [end] exclu.
 class Period {
@@ -20,8 +20,15 @@ class Period {
   factory Period.monthOf(DateTime day) =>
       Period(DateTime(day.year, day.month), DateTime(day.year, day.month + 1));
 
-  factory Period.of(CalendarMode mode, DateTime day) =>
-      mode == CalendarMode.week ? Period.weekOf(day) : Period.monthOf(day);
+  /// L'année qui contient [day].
+  factory Period.yearOf(DateTime day) =>
+      Period(DateTime(day.year), DateTime(day.year + 1));
+
+  factory Period.of(CalendarMode mode, DateTime day) => switch (mode) {
+    CalendarMode.week => Period.weekOf(day),
+    CalendarMode.month => Period.monthOf(day),
+    CalendarMode.year => Period.yearOf(day),
+  };
 
   final DateTime start;
   final DateTime end;
@@ -57,9 +64,15 @@ class Period {
 
 /// La période précédente ou suivante (delta = -1 ou +1).
 DateTime shiftAnchor(CalendarMode mode, DateTime anchor, int delta) =>
-    mode == CalendarMode.week
-    ? DateTime(anchor.year, anchor.month, anchor.day + 7 * delta)
-    : DateTime(anchor.year, anchor.month + delta);
+    switch (mode) {
+      CalendarMode.week => DateTime(
+        anchor.year,
+        anchor.month,
+        anchor.day + 7 * delta,
+      ),
+      CalendarMode.month => DateTime(anchor.year, anchor.month + delta),
+      CalendarMode.year => DateTime(anchor.year + delta),
+    };
 
 /// Cases de la grille du mois : null pour les cases vides avant le 1er
 /// et après le dernier jour, de sorte que chaque ligne fasse 7 cases.
@@ -83,5 +96,15 @@ Map<DateTime, int> sumByDay(Iterable<(DateTime, int)> amounts) {
     final day = startOfDay(at);
     totals[day] = (totals[day] ?? 0) + cents;
   }
+  return totals;
+}
+
+/// Regroupe des totaux journaliers par mois (clé : le 1er du mois).
+Map<DateTime, int> sumByMonth(Map<DateTime, int> daily) {
+  final totals = <DateTime, int>{};
+  daily.forEach((day, cents) {
+    final month = DateTime(day.year, day.month);
+    totals[month] = (totals[month] ?? 0) + cents;
+  });
   return totals;
 }

@@ -62,4 +62,22 @@ void main() {
     ]);
     expect(totals, {DateTime(2026, 12, 12): 730, DateTime(2026, 12, 13): 1000});
   });
+
+  test('l\'année et la somme par mois', () {
+    final y = Period.of(CalendarMode.year, DateTime(2026, 7, 14));
+    expect(y.start, DateTime(2026));
+    expect(y.end, DateTime(2027));
+    expect(
+      shiftAnchor(CalendarMode.year, DateTime(2026, 7, 14), -1).year,
+      2025,
+    );
+    expect(
+      sumByMonth({
+        DateTime(2026, 3, 1): 100,
+        DateTime(2026, 3, 31): 250,
+        DateTime(2026, 4, 1): 40,
+      }),
+      {DateTime(2026, 3): 350, DateTime(2026, 4): 40},
+    );
+  });
 }

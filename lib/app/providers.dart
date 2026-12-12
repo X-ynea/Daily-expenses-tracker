@@ -36,10 +36,15 @@ final selectedDayProvider = NotifierProvider<SelectedDay, DateTime>(
   SelectedDay.new,
 );
 
-final dayExpensesProvider = StreamProvider<List<ExpenseEntry>>((ref) {
-  final day = ref.watch(selectedDayProvider);
-  return ref.watch(expenseRepositoryProvider).watchDay(day);
-});
+/// Les dépenses d'un jour donné.
+final dayEntriesProvider = StreamProvider.family<List<ExpenseEntry>, DateTime>(
+  (ref, day) => ref.watch(expenseRepositoryProvider).watchDay(day),
+);
+
+/// Les dépenses du jour affiché sur l'écran « Aujourd'hui ».
+final dayExpensesProvider = Provider<AsyncValue<List<ExpenseEntry>>>(
+  (ref) => ref.watch(dayEntriesProvider(ref.watch(selectedDayProvider))),
+);
 
 /// Onglet affiché dans la barre du bas (0 = Jour, 1 = Calendrier…).
 class HomeTab extends Notifier<int> {
