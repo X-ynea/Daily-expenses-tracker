@@ -88,4 +88,85 @@ void main() {
     expect(reasons, hasLength(2));
     expect(reasons.last, 'Métro');
   });
+
+  group('étape 2', () {
+    final day = DateTime(2026, 12, 12, 10);
+
+    test('modifier garde la date et redevine la catégorie', () async {
+      final id = await repo.addExpense(
+        amountCents: 280,
+        reason: 'Café',
+        at: day,
+      );
+      await repo.updateExpense(id, amountCents: 1390, reason: 'Déjeuner');
+      final entry = (await repo.watchDay(day).first).single;
+      expect(entry.expense.amountCents, 1390);
+      expect(entry.expense.createdAt, day);
+      expect(entry.category.name, 'Restos');
+    });
+
+    test('une catégorie corrigée à la main est gardée', () async {
+      final id = await repo.addExpense(
+        amountCents: 280,
+        reason: 'Café',
+        at: day,
+      );
+      await repo.setCategory(id, 7); // Maison
+      await repo.updateExpense(id, amountCents: 280, reason: 'Déjeuner');
+      final entry = (await repo.watchDay(day).first).single;
+      expect(entry.category.name, 'Maison');
+      expect(entry.expense.categorySource, 'manual');
+    });
+
+    test('corriger une catégorie l\'apprend pour la même raison', () async {
+      final id = await repo.addExpense(
+        amountCents: 1500,
+        reason: 'Pressing du coin',
+        at: day,
+      );
+      expect((await repo.guessCategory('Pressing du coin')).name, 'Autre');
+      await repo.setCategory(id, 7);
+      expect((await repo.guessCategory('pressing du coin !')).name, 'Maison');
+      // Une autre raison n'est pas concernée.
+      expect((await repo.guessCategory('Pressing')).name, 'Autre');
+    });
+
+    test(
+      'apprendre une raison connue remplace le mot-clé par défaut',
+      () async {
+        await repo.learnCategory('Café', 2); // Courses
+        expect((await repo.guessCategory('café')).name, 'Courses');
+        final rows = await (db.select(
+          db.categoryKeywords,
+        )..where((k) => k.keyword.equals('cafe'))).get();
+        expect(rows.single.learned, isTrue);
+      },
+    );
+
+    test('ajouter avec une catégorie choisie l\'apprend', () async {
+      await repo.addExpense(
+        amountCents: 900,
+        reason: 'Fleuriste',
+        at: day,
+        categoryId: 6, // Loisirs
+      );
+      final entry = (await repo.watchDay(day).first).single;
+      expect(entry.expense.categorySource, 'manual');
+      expect((await repo.guessCategory('fleuriste')).name, 'Loisirs');
+    });
+
+    test('supprimer puis restaurer', () async {
+      final id = await repo.addExpense(
+        amountCents: 450,
+        reason: 'Croissant',
+        at: day,
+      );
+      final removed = await repo.deleteExpense(id);
+      expect(await repo.watchDay(day).first, isEmpty);
+      await repo.restoreExpense(removed);
+      final entry = (await repo.watchDay(day).first).single;
+      expect(entry.expense.id, id);
+      expect(entry.expense.reason, 'Croissant');
+    });
+  });
 }

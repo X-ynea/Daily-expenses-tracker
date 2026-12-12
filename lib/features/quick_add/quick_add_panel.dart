@@ -9,25 +9,31 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/smiley_scale.dart';
 import '../../core/widgets/smiley.dart';
+import '../expenses/category_picker.dart';
+import '../expenses/expense_repository.dart';
 
-/// Ouvre l'ajout rapide en bas de l'écran.
-Future<void> showQuickAdd(BuildContext context) {
+/// Ouvre l'ajout rapide en bas de l'écran ; avec [editing], le même panneau
+/// sert à modifier une dépense existante.
+Future<void> showQuickAdd(BuildContext context, {ExpenseEntry? editing}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     barrierColor: Cozy.inkDeep.withValues(alpha: 0.45),
-    builder: (_) => const QuickAddPanel(),
+    builder: (_) => QuickAddPanel(editing: editing),
   );
 }
 
 /// Le panneau d'ajout : montant (pavé numérique), raison, catégorie devinée.
 /// Il sera réutilisé tel quel par la popup du widget (étape 6).
 class QuickAddPanel extends ConsumerStatefulWidget {
-  const QuickAddPanel({super.key, this.onDone});
+  const QuickAddPanel({super.key, this.onDone, this.editing});
 
-  /// Appelé après l'ajout ; par défaut, ferme le panneau.
+  /// Appelé après l'enregistrement ; par défaut, ferme le panneau.
   final VoidCallback? onDone;
+
+  /// La dépense à modifier, ou null pour en ajouter une.
+  final ExpenseEntry? editing;
 
   @override
   ConsumerState<QuickAddPanel> createState() => _QuickAddPanelState();
@@ -40,12 +46,20 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
   String _amount = '';
   List<String> _suggestions = _fallbackSuggestions;
   Category? _guessed;
+
+  /// Catégorie choisie à la main dans ce panneau (prioritaire).
+  Category? _picked;
   bool _saving = false;
   Timer? _debounce;
 
   @override
   void initState() {
     super.initState();
+    final editing = widget.editing;
+    if (editing != null) {
+      _amount = centsToInput(editing.expense.amountCents);
+      _reason.text = editing.expense.reason;
+    }
     _reason.addListener(_onReasonChanged);
     _loadSuggestions();
     _onReasonChanged();
@@ -81,13 +95,50 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
     });
   }
 
+  /// La catégorie affichée : choisie ici, sinon celle de la dépense modifiée
+  /// (tant qu'elle reste valable), sinon celle devinée.
+  Category? get _shownCategory {
+    if (_picked != null) return _picked;
+    final editing = widget.editing;
+    if (editing != null &&
+        (editing.expense.categorySource == 'manual' ||
+            _reason.text.trim() == editing.expense.reason)) {
+      return editing.category;
+    }
+    return _guessed;
+  }
+
+  bool get _isManual =>
+      _picked != null || widget.editing?.expense.categorySource == 'manual';
+
+  Future<void> _pickCategory() async {
+    final picked = await showCategoryPicker(
+      context,
+      currentId: _shownCategory?.id,
+    );
+    if (picked != null && mounted) setState(() => _picked = picked);
+  }
+
   Future<void> _save() async {
     final cents = parseAmountInput(_amount);
     if (cents == 0 || _saving) return;
     setState(() => _saving = true);
-    await ref
-        .read(expenseRepositoryProvider)
-        .addExpense(amountCents: cents, reason: _reason.text);
+    final repo = ref.read(expenseRepositoryProvider);
+    final editing = widget.editing;
+    if (editing != null) {
+      await repo.updateExpense(
+        editing.expense.id,
+        amountCents: cents,
+        reason: _reason.text,
+        categoryId: _picked?.id,
+      );
+    } else {
+      await repo.addExpense(
+        amountCents: cents,
+        reason: _reason.text,
+        categoryId: _picked?.id,
+      );
+    }
     if (!mounted) return;
     if (widget.onDone != null) {
       widget.onDone!();
@@ -118,7 +169,12 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
               Row(
                 children: [
                   Expanded(
-                    child: Text('Nouvelle dépense', style: fraunces(22)),
+                    child: Text(
+                      widget.editing == null
+                          ? 'Nouvelle dépense'
+                          : 'Modifier la dépense',
+                      style: fraunces(22),
+                    ),
                   ),
                   IconButton(
                     tooltip: 'Fermer',
@@ -201,35 +257,50 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
                 children: [
                   Expanded(
                     child: Text(
-                      'Catégorie détectée',
+                      _isManual ? 'Catégorie' : 'Catégorie détectée',
                       style: nunito(13, color: Cozy.muted),
                     ),
                   ),
-                  if (_guessed != null)
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
+                  if (_shownCategory case final category?)
+                    Semantics(
+                      button: true,
+                      label: 'Catégorie ${category.name}, toucher pour changer',
+                      excludeSemantics: true,
+                      child: Material(
                         color: Cozy.surface,
+                        elevation: 1,
+                        shadowColor: Cozy.ink.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(16),
-                        boxShadow: Cozy.softShadow(0.10),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: Color(_guessed!.color),
-                              shape: BoxShape.circle,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: _pickCategory,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(12, 6, 8, 6),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 10,
+                                  height: 10,
+                                  decoration: BoxDecoration(
+                                    color: Color(category.color),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  category.name,
+                                  style: nunito(13, weight: 800),
+                                ),
+                                const Icon(
+                                  Icons.expand_more_rounded,
+                                  size: 18,
+                                  color: Cozy.ink,
+                                ),
+                              ],
                             ),
                           ),
-                          const SizedBox(width: 6),
-                          Text(_guessed!.name, style: nunito(13, weight: 800)),
-                        ],
+                        ),
                       ),
                     ),
                 ],
@@ -250,7 +321,7 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
                   shape: const StadiumBorder(),
                   textStyle: nunito(17, weight: 800),
                 ),
-                child: const Text('Ajouter'),
+                child: Text(widget.editing == null ? 'Ajouter' : 'Enregistrer'),
               ),
             ],
           ),

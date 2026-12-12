@@ -46,18 +46,17 @@ int? categorize(String reason, List<KeywordRule> rules) {
     final keyword = normalizeReason(rule.keyword);
     if (keyword.isEmpty) return false;
     // Une raison apprise entière (« dej avec lea ») doit correspondre telle quelle.
-    if (keyword.contains(' ')) return text.contains(keyword);
+    if (keyword.contains(' ')) return ' $text '.contains(' $keyword ');
     return words.any((w) => w.startsWith(keyword));
   }
 
-  for (final rule in rules.where((r) => r.learned)) {
-    if (matches(rule)) return rule.categoryId;
-  }
-  // Parmi les règles par défaut, le mot-clé le plus long gagne
-  // (« cafe » l'emporte sur « ca » s'il y en avait un).
-  final defaults = rules.where((r) => !r.learned).toList()
-    ..sort((a, b) => b.keyword.length.compareTo(a.keyword.length));
-  for (final rule in defaults) {
+  // Les règles apprises d'abord, puis celles par défaut ; dans chaque groupe,
+  // le mot-clé le plus long (le plus précis) gagne : « theatre » avant « the ».
+  int byLength(KeywordRule a, KeywordRule b) =>
+      b.keyword.length.compareTo(a.keyword.length);
+  final learned = rules.where((r) => r.learned).toList()..sort(byLength);
+  final defaults = rules.where((r) => !r.learned).toList()..sort(byLength);
+  for (final rule in [...learned, ...defaults]) {
     if (matches(rule)) return rule.categoryId;
   }
   return null;

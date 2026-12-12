@@ -75,23 +75,127 @@ class ExpenseRepository {
     return categories.getSingle();
   }
 
+  /// Ajoute une dépense. Sans [categoryId], la catégorie est devinée ;
+  /// avec, elle est considérée comme choisie à la main et apprise.
   Future<int> addExpense({
     required int amountCents,
     required String reason,
     DateTime? at,
+    int? categoryId,
   }) async {
     final cleanReason = reason.trim();
-    final category = await guessCategory(cleanReason);
+    final int category;
+    if (categoryId != null) {
+      category = categoryId;
+      await learnCategory(cleanReason, categoryId);
+    } else {
+      category = (await guessCategory(cleanReason)).id;
+    }
     return _db
         .into(_db.expenses)
         .insert(
           ExpensesCompanion.insert(
             amountCents: amountCents,
             reason: cleanReason,
-            categoryId: category.id,
+            categoryId: category,
+            categorySource: Value(categoryId != null ? 'manual' : 'auto'),
             createdAt: at ?? DateTime.now(),
           ),
         );
+  }
+
+  /// Modifie une dépense en gardant sa date.
+  ///
+  /// - [categoryId] donné : catégorie choisie à la main (et apprise).
+  /// - sinon, si la raison change et que la catégorie avait été devinée,
+  ///   on la devine à nouveau ; une catégorie corrigée à la main est gardée.
+  Future<void> updateExpense(
+    int id, {
+    required int amountCents,
+    required String reason,
+    int? categoryId,
+  }) async {
+    final current = await (_db.select(
+      _db.expenses,
+    )..where((e) => e.id.equals(id))).getSingle();
+    final cleanReason = reason.trim();
+
+    var category = current.categoryId;
+    var source = current.categorySource;
+    if (categoryId != null) {
+      category = categoryId;
+      source = 'manual';
+      await learnCategory(cleanReason, categoryId);
+    } else if (cleanReason != current.reason && source == 'auto') {
+      category = (await guessCategory(cleanReason)).id;
+    }
+
+    await (_db.update(_db.expenses)..where((e) => e.id.equals(id))).write(
+      ExpensesCompanion(
+        amountCents: Value(amountCents),
+        reason: Value(cleanReason),
+        categoryId: Value(category),
+        categorySource: Value(source),
+      ),
+    );
+  }
+
+  /// Corrige la catégorie d'une dépense et retient le choix pour la suite.
+  Future<void> setCategory(int expenseId, int categoryId) async {
+    final expense = await (_db.select(
+      _db.expenses,
+    )..where((e) => e.id.equals(expenseId))).getSingle();
+    await learnCategory(expense.reason, categoryId);
+    await (_db.update(
+      _db.expenses,
+    )..where((e) => e.id.equals(expenseId))).write(
+      ExpensesCompanion(
+        categoryId: Value(categoryId),
+        categorySource: const Value('manual'),
+      ),
+    );
+  }
+
+  /// Retient qu'une raison (entière, normalisée) va dans une catégorie.
+  /// Les prochaines dépenses avec cette raison y seront rangées d'office.
+  Future<void> learnCategory(String reason, int categoryId) async {
+    final keyword = normalizeReason(reason);
+    if (keyword.isEmpty) return;
+    await _db
+        .into(_db.categoryKeywords)
+        .insert(
+          CategoryKeywordsCompanion.insert(
+            keyword: keyword,
+            categoryId: categoryId,
+            learned: const Value(true),
+          ),
+          onConflict: DoUpdate(
+            (_) => CategoryKeywordsCompanion(
+              categoryId: Value(categoryId),
+              learned: const Value(true),
+            ),
+            target: [_db.categoryKeywords.keyword],
+          ),
+        );
+  }
+
+  /// Supprime une dépense et la renvoie, pour pouvoir annuler.
+  Future<Expense> deleteExpense(int id) async {
+    final expense = await (_db.select(
+      _db.expenses,
+    )..where((e) => e.id.equals(id))).getSingle();
+    await (_db.delete(_db.expenses)..where((e) => e.id.equals(id))).go();
+    return expense;
+  }
+
+  /// Remet une dépense supprimée (bouton « Annuler »).
+  Future<void> restoreExpense(Expense expense) =>
+      _db.into(_db.expenses).insert(expense);
+
+  Stream<List<Category>> watchCategories() {
+    final query = _db.select(_db.categories)
+      ..orderBy([(c) => OrderingTerm.asc(c.position)]);
+    return query.watch();
   }
 
   /// Les dernières raisons distinctes, pour les suggestions de l'ajout rapide.

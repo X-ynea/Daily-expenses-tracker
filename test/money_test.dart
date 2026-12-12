@@ -45,4 +45,11 @@ void main() {
       expect(applyKey('', 'del'), '');
     });
   });
+
+  test('centsToInput préremplit le pavé', () {
+    expect(centsToInput(1390), '13,90');
+    expect(centsToInput(1200), '12');
+    expect(centsToInput(5), '0,05');
+    expect(parseAmountInput(centsToInput(98765)), 98765);
+  });
 }

@@ -36,6 +36,13 @@ int parseAmountInput(String input) {
   return euros * 100 + cents;
 }
 
+/// Inverse de [parseAmountInput], pour préremplir le pavé : 1390 → « 13,90 ».
+String centsToInput(int cents) {
+  final euros = cents ~/ 100;
+  final rest = cents % 100;
+  return rest == 0 ? '$euros' : '$euros,${rest.toString().padLeft(2, '0')}';
+}
+
 /// Applique une touche du pavé numérique à la saisie en cours.
 /// Touches : '0'…'9', ',' et 'del'. Max 2 décimales et 6 chiffres avant la virgule.
 String applyKey(String input, String key) {

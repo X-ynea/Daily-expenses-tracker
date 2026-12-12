@@ -39,6 +39,10 @@ final dayExpensesProvider = StreamProvider<List<ExpenseEntry>>((ref) {
   return ref.watch(expenseRepositoryProvider).watchDay(day);
 });
 
+final categoriesProvider = StreamProvider<List<Category>>(
+  (ref) => ref.watch(expenseRepositoryProvider).watchCategories(),
+);
+
 /// Seuils des smileys de dépense, lus depuis la base (réglables à l'étape 5).
 final expenseThresholdsProvider = StreamProvider<List<int>>((ref) {
   final db = ref.watch(databaseProvider);

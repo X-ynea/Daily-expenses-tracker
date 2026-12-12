@@ -43,4 +43,13 @@ void main() {
     expect(categorize('', rules), isNull);
     expect(categorize('Pressing', rules), isNull);
   });
+
+  test('une raison apprise en plusieurs mots correspond mot à mot', () {
+    final learned = [
+      ...rules,
+      const KeywordRule(keyword: 'dej avec lea', categoryId: 9, learned: true),
+    ];
+    expect(categorize('Déj avec Léa', learned), 9);
+    expect(categorize('Déj avec Léandre', learned), restos);
+  });
 }
