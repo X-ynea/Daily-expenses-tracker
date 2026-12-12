@@ -9,7 +9,7 @@ Tons crème, quelques touches de vert sauge.
 | Étape | Contenu | État |
 |---|---|---|
 | 1 | Projet, thème, base de données, ajout rapide, écran du jour avec smileys | ✅ |
-| 2 | Swipe modifier / supprimer (avec Annuler), correction de catégorie (apprise) | ✅ |
+| 2 | Toucher pour modifier, glisser pour supprimer (avec Annuler), correction de catégorie (apprise), logo | ✅ |
 | 3 | Calendrier mois / semaine | à venir |
 | 4 | Répartition jour / semaine / mois | à venir |
 | 5 | Réglages des seuils et expressions des smileys | à venir |
@@ -70,6 +70,8 @@ Captures de référence (générées par le test d'interface) :
 ```bash
 SCREENSHOTS=1 flutter test --update-goldens test/app_flow_test.dart
 ```
+
+Logo : généré par `tool/make_icon.py` (icône adaptative Android, avec version monochrome).
 
 Polices : [Nunito](https://fonts.google.com/specimen/Nunito) et
 [Fraunces](https://fonts.google.com/specimen/Fraunces), licence SIL OFL

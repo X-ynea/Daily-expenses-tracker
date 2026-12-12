@@ -18,7 +18,7 @@ class SwipeAction {
   final VoidCallback onTap;
 }
 
-/// Glisser vers la gauche révèle des boutons (Modifier, Supprimer…).
+/// Glisser vers la gauche révèle des boutons (ex. Supprimer).
 /// Une seule ligne reste ouverte à la fois ; toucher la ligne la referme.
 /// Les actions sont aussi proposées aux lecteurs d'écran, qui ne glissent pas.
 class SwipeActions extends StatefulWidget {
@@ -28,9 +28,13 @@ class SwipeActions extends StatefulWidget {
     required this.actions,
     this.actionWidth = 76,
     this.borderRadius = 22,
+    this.onTap,
   });
 
   final Widget child;
+
+  /// Toucher la ligne fermée (une ligne ouverte se referme simplement).
+  final VoidCallback? onTap;
   final List<SwipeAction> actions;
   final double actionWidth;
   final double borderRadius;
@@ -100,35 +104,48 @@ class _SwipeActionsState extends State<SwipeActions>
         borderRadius: radius,
         child: Stack(
           children: [
-            Positioned.fill(
+            // Les boutons occupent aussi, sous la ligne, la largeur de son
+            // arrondi : une fois ouverte, ses coins droits ne laissent pas
+            // voir le fond de l'écran.
+            Positioned(
+              top: 0,
+              bottom: 0,
+              right: 0,
+              width: _maxOffset + widget.borderRadius,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  for (final a in widget.actions)
+                  for (final (i, a) in widget.actions.indexed)
                     SizedBox(
-                      width: widget.actionWidth,
+                      width:
+                          widget.actionWidth +
+                          (i == 0 ? widget.borderRadius : 0),
                       child: Material(
                         color: a.background,
                         child: InkWell(
                           onTap: () => _run(a),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(a.icon, color: a.foreground, size: 20),
-                              const SizedBox(height: 4),
-                              Text(
-                                a.label,
-                                style: TextStyle(
-                                  fontFamily: 'Nunito',
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w800,
-                                  fontVariations: const [
-                                    FontVariation.weight(800),
-                                  ],
-                                  color: a.foreground,
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              left: i == 0 ? widget.borderRadius : 0,
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(a.icon, color: a.foreground, size: 20),
+                                const SizedBox(height: 4),
+                                Text(
+                                  a.label,
+                                  style: TextStyle(
+                                    fontFamily: 'Nunito',
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w800,
+                                    fontVariations: const [
+                                      FontVariation.weight(800),
+                                    ],
+                                    color: a.foreground,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -150,7 +167,11 @@ class _SwipeActionsState extends State<SwipeActions>
                 onHorizontalDragUpdate: _onDragUpdate,
                 onHorizontalDragEnd: _onDragEnd,
                 onTap: () {
-                  if (_controller.value > 0) close();
+                  if (_controller.value > 0) {
+                    close();
+                  } else {
+                    widget.onTap?.call();
+                  }
                 },
                 child: widget.child,
               ),

@@ -144,21 +144,7 @@ class _DayContent extends StatelessWidget {
       children: [
         _TotalCard(entries: entries, total: total),
         const SizedBox(height: 18),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Expanded(child: Text('Dépenses', style: nunito(18, weight: 800))),
-            if (entries.isNotEmpty) ...[
-              const Icon(Icons.arrow_back_rounded, size: 14, color: Cozy.muted),
-              const SizedBox(width: 4),
-              Text(
-                'Glisser pour modifier',
-                style: nunito(13, color: Cozy.muted),
-              ),
-            ],
-          ],
-        ),
+        Text('Dépenses', style: nunito(18, weight: 800)),
         const SizedBox(height: 12),
         if (entries.isEmpty)
           const _EmptyDay()
@@ -342,14 +328,8 @@ class _ExpenseTile extends ConsumerWidget {
     final e = entry.expense;
     final tile = SwipeActions(
       borderRadius: Cozy.radiusItem,
+      onTap: () => showQuickAdd(context, editing: entry),
       actions: [
-        SwipeAction(
-          label: 'Modifier',
-          icon: Icons.edit_outlined,
-          background: Cozy.caramel,
-          foreground: Cozy.inkDeep,
-          onTap: () => showQuickAdd(context, editing: entry),
-        ),
         SwipeAction(
           label: 'Supprimer',
           icon: Icons.delete_outline_rounded,

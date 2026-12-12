@@ -20,6 +20,7 @@ void main() {
 
     await _swipeOpen(tester, 'Café');
     await app.screenshot('swipe');
+    expect(find.text('Modifier'), findsNothing);
     await tester.tap(find.text('Supprimer'));
     await settle(tester);
 
@@ -33,7 +34,7 @@ void main() {
     await app.stop();
   });
 
-  testWidgets('modifier en glissant', (tester) async {
+  testWidgets('modifier en touchant la dépense', (tester) async {
     final app = await AppHarness.start(tester);
     await app.run(
       () => app.repo.addExpense(
@@ -43,8 +44,8 @@ void main() {
       ),
     );
 
-    await _swipeOpen(tester, 'Déjeuner');
-    await tester.tap(find.text('Modifier'));
+    // Toucher la dépense ouvre la modification.
+    await tester.tap(find.text('Déjeuner'));
     await settle(tester);
 
     expect(find.text('Modifier la dépense'), findsOneWidget);
