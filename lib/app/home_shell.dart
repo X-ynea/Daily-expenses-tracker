@@ -1,19 +1,15 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/calendar/calendar_screen.dart';
 import '../features/quick_add/quick_add_panel.dart';
 import '../features/today/today_screen.dart';
+import 'providers.dart';
 import 'theme.dart';
 
 /// Écran principal : les onglets + la barre du bas avec le bouton +.
-class HomeShell extends StatefulWidget {
+class HomeShell extends ConsumerWidget {
   const HomeShell({super.key});
-
-  @override
-  State<HomeShell> createState() => _HomeShellState();
-}
-
-class _HomeShellState extends State<HomeShell> {
-  int _tab = 0;
 
   static const _tabs = [
     (Icons.sentiment_satisfied_alt_rounded, 'Jour'),
@@ -23,21 +19,22 @@ class _HomeShellState extends State<HomeShell> {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tab = ref.watch(homeTabProvider);
     return Scaffold(
       body: IndexedStack(
-        index: _tab,
+        index: tab,
         children: const [
           TodayScreen(),
-          _ComingSoon('Le calendrier arrive à l\'étape 3.'),
+          CalendarScreen(),
           _ComingSoon('La répartition arrive à l\'étape 4.'),
           _ComingSoon('Les réglages des smileys arrivent à l\'étape 5.'),
         ],
       ),
       bottomNavigationBar: _BottomBar(
-        current: _tab,
+        current: tab,
         tabs: _tabs,
-        onSelect: (i) => setState(() => _tab = i),
+        onSelect: ref.read(homeTabProvider.notifier).select,
         onAdd: () => showQuickAdd(context),
       ),
     );

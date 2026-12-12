@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../core/db/database.dart';
+import '../calendar/calendar_math.dart' show sumByDay;
 import 'categorizer.dart';
 
 /// Une dépense avec sa catégorie, prête à afficher.
@@ -191,6 +192,20 @@ class ExpenseRepository {
   /// Remet une dépense supprimée (bouton « Annuler »).
   Future<void> restoreExpense(Expense expense) =>
       _db.into(_db.expenses).insert(expense);
+
+  /// Les totaux par jour entre [start] (inclus) et [end] (exclu).
+  /// Un jour sans dépense n'apparaît pas.
+  Stream<Map<DateTime, int>> watchDailyTotals(DateTime start, DateTime end) {
+    final query = _db.select(_db.expenses)
+      ..where(
+        (e) =>
+            e.createdAt.isBiggerOrEqualValue(start) &
+            e.createdAt.isSmallerThanValue(end),
+      );
+    return query.watch().map(
+      (rows) => sumByDay([for (final e in rows) (e.createdAt, e.amountCents)]),
+    );
+  }
 
   Stream<List<Category>> watchCategories() {
     final query = _db.select(_db.categories)

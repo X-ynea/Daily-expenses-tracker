@@ -28,6 +28,8 @@ class SelectedDay extends Notifier<DateTime> {
   }
 
   void today() => state = startOfDay(DateTime.now());
+
+  void show(DateTime day) => state = startOfDay(day);
 }
 
 final selectedDayProvider = NotifierProvider<SelectedDay, DateTime>(
@@ -38,6 +40,24 @@ final dayExpensesProvider = StreamProvider<List<ExpenseEntry>>((ref) {
   final day = ref.watch(selectedDayProvider);
   return ref.watch(expenseRepositoryProvider).watchDay(day);
 });
+
+/// Onglet affiché dans la barre du bas (0 = Jour, 1 = Calendrier…).
+class HomeTab extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void select(int index) => state = index;
+}
+
+final homeTabProvider = NotifierProvider<HomeTab, int>(HomeTab.new);
+
+/// Totaux par jour sur une période (début inclus, fin exclue).
+final dailyTotalsProvider =
+    StreamProvider.family<Map<DateTime, int>, (DateTime, DateTime)>(
+      (ref, range) => ref
+          .watch(expenseRepositoryProvider)
+          .watchDailyTotals(range.$1, range.$2),
+    );
 
 final categoriesProvider = StreamProvider<List<Category>>(
   (ref) => ref.watch(expenseRepositoryProvider).watchCategories(),

@@ -169,4 +169,31 @@ void main() {
       expect(entry.expense.reason, 'Croissant');
     });
   });
+
+  test('watchDailyTotals additionne par jour sur la période', () async {
+    await repo.addExpense(
+      amountCents: 280,
+      reason: 'Café',
+      at: DateTime(2026, 12, 1, 8),
+    );
+    await repo.addExpense(
+      amountCents: 450,
+      reason: 'Croissant',
+      at: DateTime(2026, 12, 1, 9),
+    );
+    await repo.addExpense(
+      amountCents: 3620,
+      reason: 'Courses',
+      at: DateTime(2026, 12, 12, 12),
+    );
+    await repo.addExpense(
+      amountCents: 999,
+      reason: 'Novembre',
+      at: DateTime(2026, 11, 30, 23),
+    );
+    final totals = await repo
+        .watchDailyTotals(DateTime(2026, 12), DateTime(2027))
+        .first;
+    expect(totals, {DateTime(2026, 12, 1): 730, DateTime(2026, 12, 12): 3620});
+  });
 }
