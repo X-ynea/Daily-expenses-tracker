@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/breakdown/breakdown_screen.dart';
 import '../features/calendar/calendar_screen.dart';
 import '../features/quick_add/quick_add_panel.dart';
+import '../features/settings/settings_screen.dart';
 import '../features/today/today_screen.dart';
 import 'providers.dart';
 import 'theme.dart';
@@ -30,7 +31,7 @@ class HomeShell extends ConsumerWidget {
           TodayScreen(),
           CalendarScreen(),
           BreakdownScreen(),
-          _ComingSoon('Les réglages des smileys arrivent à l\'étape 5.'),
+          SettingsScreen(),
         ],
       ),
       bottomNavigationBar: _BottomBar(
@@ -165,26 +166,6 @@ class _TabButton extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ComingSoon extends StatelessWidget {
-  const _ComingSoon(this.message);
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Text(
-          message,
-          textAlign: TextAlign.center,
-          style: nunito(16, weight: 700, color: Cozy.muted),
         ),
       ),
     );

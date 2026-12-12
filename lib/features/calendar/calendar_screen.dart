@@ -283,7 +283,11 @@ class _DayCell extends StatelessWidget {
                   ),
                 ),
                 if (total != null)
-                  Smiley(mood: moodFor(total, defaultDayThresholds), size: 26)
+                  AmountSmiley(
+                    cents: total,
+                    scale: ThresholdScale.day,
+                    size: 26,
+                  )
                 else
                   const SizedBox(height: 26),
               ],
@@ -387,7 +391,11 @@ class _MonthCell extends StatelessWidget {
                   ),
                 ),
                 if (total != null)
-                  Smiley(mood: moodFor(total, defaultMonthThresholds), size: 40)
+                  AmountSmiley(
+                    cents: total,
+                    scale: ThresholdScale.month,
+                    size: 40,
+                  )
                 else
                   const SizedBox(height: 40),
                 FittedBox(

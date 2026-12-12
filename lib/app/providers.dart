@@ -1,8 +1,8 @@
-import 'package:drift/drift.dart' show OrderingTerm;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/db/database.dart';
 import '../core/smiley_scale.dart';
+import '../features/settings/settings_repository.dart';
 import '../features/expenses/expense_repository.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -75,19 +75,23 @@ final categoriesProvider = StreamProvider<List<Category>>(
   (ref) => ref.watch(expenseRepositoryProvider).watchCategories(),
 );
 
-/// Seuils des smileys de dépense, lus depuis la base (réglables à l'étape 5).
-final expenseThresholdsProvider = StreamProvider<List<int>>((ref) {
-  final db = ref.watch(databaseProvider);
-  final query = db.select(db.smileyLevels)
-    ..orderBy([(l) => OrderingTerm.asc(l.level)]);
-  return query.watch().map(
-    (levels) => [
-      for (final l in levels)
-        if (l.maxCents != null) l.maxCents!,
-    ],
-  );
-});
+final settingsRepositoryProvider = Provider<SettingsRepository>(
+  (ref) => SettingsRepository(ref.watch(databaseProvider)),
+);
+
+/// Le style de smileys choisi dans les réglages.
+final smileyStyleProvider = StreamProvider<SmileyStyle>(
+  (ref) => ref.watch(settingsRepositoryProvider).watchStyle(),
+);
+
+/// Les seuils d'une échelle (dépense, jour, mois).
+final thresholdsProvider = StreamProvider.family<List<int>, ThresholdScale>(
+  (ref, scale) => ref.watch(settingsRepositoryProvider).watchThresholds(scale),
+);
 
 /// Les seuils actuels, avec les valeurs par défaut le temps du chargement.
+List<int> currentThresholds(WidgetRef ref, ThresholdScale scale) =>
+    ref.watch(thresholdsProvider(scale)).value ?? scale.defaults;
+
 List<int> currentExpenseThresholds(WidgetRef ref) =>
-    ref.watch(expenseThresholdsProvider).value ?? defaultExpenseThresholds;
+    currentThresholds(ref, ThresholdScale.expense);

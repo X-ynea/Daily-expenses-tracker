@@ -29,3 +29,42 @@ Mood moodFor(int cents, List<int> thresholds) {
   }
   return Mood.panique;
 }
+
+/// Ce que mesure un smiley : une dépense, le total d'un jour ou d'un mois.
+/// Chaque échelle a ses propres seuils, réglables.
+enum ThresholdScale { expense, day, month }
+
+extension ThresholdScaleInfo on ThresholdScale {
+  String get label => switch (this) {
+    ThresholdScale.expense => 'Dépense',
+    ThresholdScale.day => 'Jour',
+    ThresholdScale.month => 'Mois',
+  };
+
+  List<int> get defaults => switch (this) {
+    ThresholdScale.expense => defaultExpenseThresholds,
+    ThresholdScale.day => defaultDayThresholds,
+    ThresholdScale.month => defaultMonthThresholds,
+  };
+}
+
+/// Les dessins de smileys au choix.
+enum SmileyStyle { ronds, feuilles, chats, etoiles }
+
+extension SmileyStyleLabel on SmileyStyle {
+  String get label => switch (this) {
+    SmileyStyle.ronds => 'Ronds',
+    SmileyStyle.feuilles => 'Feuilles',
+    SmileyStyle.chats => 'Chats',
+    SmileyStyle.etoiles => 'Étoiles',
+  };
+}
+
+/// Vérifie que des seuils sont 4 montants positifs strictement croissants.
+bool validThresholds(List<int> t) {
+  if (t.length != Mood.values.length - 1 || t.first <= 0) return false;
+  for (var i = 1; i < t.length; i++) {
+    if (t[i] <= t[i - 1]) return false;
+  }
+  return true;
+}

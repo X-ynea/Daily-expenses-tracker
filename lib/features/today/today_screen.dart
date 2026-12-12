@@ -200,7 +200,7 @@ class _TotalCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Smiley(mood: moodFor(total, defaultDayThresholds), size: 64),
+              AmountSmiley(cents: total, scale: ThresholdScale.day, size: 64),
             ],
           ),
           if (byCategory.isNotEmpty) ...[

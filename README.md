@@ -12,7 +12,7 @@ Tons crème, quelques touches de vert sauge.
 | 2 | Toucher pour modifier, glisser pour supprimer (avec Annuler), correction de catégorie (apprise), logo | ✅ |
 | 3 | Calendrier semaine / mois / année avec un smiley par case ; toucher un jour affiche ses dépenses en dessous | ✅ |
 | 4 | Répartition jour / semaine / mois : jauge par catégorie, comparaison avec la période d'avant, catégories dépliables | ✅ |
-| 5 | Réglages des seuils (dépense, jour, mois), expressions et styles des smileys (ronds, feuilles, chats, étoiles) | à venir |
+| 5 | Réglages : style des smileys (ronds, feuilles, chats, étoiles) et seuils des humeurs pour une dépense, un jour et un mois | ✅ |
 | 6 | Widget écran d'accueil + popup d'ajout | à venir |
 | 7 | Finitions | à venir |
 
@@ -50,6 +50,7 @@ lib/
     ├── today/                # écran du jour
     ├── calendar/             # calendrier semaine / mois / année
     ├── breakdown/            # répartition par catégorie
+    ├── settings/             # réglages : style des smileys, seuils
     └── quick_add/            # panneau d'ajout (réutilisé par le widget)
 ```
 
