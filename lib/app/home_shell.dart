@@ -11,11 +11,12 @@ import 'theme.dart';
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key});
 
+  /// (icône contour, icône pleine pour l'onglet actif, libellé)
   static const _tabs = [
-    (Icons.sentiment_satisfied_alt_rounded, 'Jour'),
-    (Icons.calendar_month_rounded, 'Calendrier'),
-    (Icons.pie_chart_outline_rounded, 'Répartition'),
-    (Icons.tune_rounded, 'Réglages'),
+    (Icons.emoji_emotions_outlined, Icons.emoji_emotions_rounded, 'Jour'),
+    (Icons.calendar_month_outlined, Icons.calendar_month_rounded, 'Calendrier'),
+    (Icons.pie_chart_outline_rounded, Icons.pie_chart_rounded, 'Répartition'),
+    (Icons.settings_outlined, Icons.settings_rounded, 'Réglages'),
   ];
 
   @override
@@ -50,7 +51,7 @@ class _BottomBar extends StatelessWidget {
   });
 
   final int current;
-  final List<(IconData, String)> tabs;
+  final List<(IconData, IconData, String)> tabs;
   final ValueChanged<int> onSelect;
   final VoidCallback onAdd;
 
@@ -59,7 +60,8 @@ class _BottomBar extends StatelessWidget {
     Widget tab(int i) => Expanded(
       child: _TabButton(
         icon: tabs[i].$1,
-        label: tabs[i].$2,
+        selectedIcon: tabs[i].$2,
+        label: tabs[i].$3,
         selected: i == current,
         onTap: () => onSelect(i),
       ),
@@ -126,46 +128,42 @@ class _BottomBar extends StatelessWidget {
 class _TabButton extends StatelessWidget {
   const _TabButton({
     required this.icon,
+    required this.selectedIcon,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
   final IconData icon;
+  final IconData selectedIcon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? Cozy.onSage : Cozy.muted;
+    // Onglet actif : icône pleine et texte en vert sauge ;
+    // les autres : icône en contour, texte brun clair.
+    final color = selected ? Cozy.sage : Cozy.muted;
     return Semantics(
       selected: selected,
       button: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
-          decoration: BoxDecoration(
-            color: selected ? Cozy.sage : Colors.transparent,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: color, size: 24),
-              const SizedBox(height: 2),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label,
-                  style: nunito(11, weight: selected ? 800 : 700, color: color),
-                ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(selected ? selectedIcon : icon, color: color, size: 26),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: nunito(11, weight: selected ? 800 : 700, color: color),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
