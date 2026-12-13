@@ -43,16 +43,14 @@ Il est publié dans la pré-release **`apk-<nom-de-la-branche>`** (onglet
 
 1. Depuis le téléphone, ouvrir la release de la branche et toucher le `.apk`.
 2. Autoriser l'installation depuis le navigateur si Android le demande.
-3. Pour que les mises à jour s'installent par-dessus (et gardent les données),
-   les APK doivent tous être signés avec la même clé. Elle se configure une
-   fois dans *Settings › Secrets and variables › Actions* du dépôt :
-   - `ANDROID_KEYSTORE_BASE64` : le fichier `.keystore` encodé en base64 ;
-   - `ANDROID_KEYSTORE_PASSWORD` : son mot de passe ;
-   - `ANDROID_KEY_ALIAS` : l'alias de la clé.
+3. Les APK sont signés avec la clé de l'app (secrets `ANDROID_KEYSTORE_BASE64`,
+   `ANDROID_KEYSTORE_PASSWORD` et `ANDROID_KEY_ALIAS` dans *Settings › Secrets
+   and variables › Actions*) : chaque mise à jour s'installe par-dessus la
+   précédente et garde les données. La clé elle-même est gardée hors du dépôt ;
+   la perdre obligerait à désinstaller l'app (et ses données) pour changer.
 
-   Sans ces secrets, l'APK est signé avec une clé de debug différente à chaque
-   construction : il faut alors désinstaller l'app avant chaque mise à jour.
-
+   Sans ces secrets, l'APK serait signé avec une clé de debug différente à
+   chaque construction (un avertissement le signale dans GitHub Actions).
 
 ### Ajouter le widget
 
