@@ -1,96 +1,102 @@
 # Dépenses cozy
 
-Petite app Android pour noter ses dépenses au fil de la journée : un montant,
-une raison, et un smiley qui fait la tête quand ça coûte cher.
-Tons crème, quelques touches de vert sauge.
+**Une petite app Android pour noter ses dépenses au fil de la journée.**
+Un montant, une raison, et c'est noté. Chaque dépense reçoit un smiley qui
+fait la tête quand ça coûte cher, et un calendrier montre d'un coup d'œil les
+journées tranquilles et les autres.
 
-## Mode d'emploi
+Tons crème, quelques touches de vert sauge, pas de compte, pas de pub, pas
+d'internet : tout reste sur le téléphone.
 
-- **Ajouter une dépense** : le bouton **+** vert en bas, ou la pastille sur
-  l'écran d'accueil. Montant au pavé, raison (ou une suggestion), et c'est
-  tout : la catégorie est devinée. Le jour se change en touchant
-  « Aujourd'hui » sous le montant.
-- **Modifier** : toucher la dépense. **Supprimer** : la glisser vers la
-  gauche (« Annuler » pendant quelques secondes).
-- **Corriger une catégorie** : toucher son étiquette. Le choix est retenu
-  pour les prochaines dépenses avec la même raison.
-- **Jour** : le total, le smiley du jour et la jauge par catégorie ; les
-  flèches pour les jours d'avant. Le + ajoute au jour affiché.
-- **Calendrier** : semaine, mois ou année, un smiley par case ; toucher un
-  jour montre ses dépenses, toucher un mois l'ouvre.
-- **Répartition** : par catégorie, sur un jour, une semaine ou un mois, avec
-  la comparaison à la période d'avant.
-- **Réglages** : le style des smileys (ronds, feuilles, chats, étoiles) et
-  les seuils de chaque humeur, pour une dépense, un jour et un mois.
+<p align="center">
+  <img src="test/screenshots/jour.png" width="220" alt="L'écran du jour : le total, un smiley et la liste des dépenses">
+  <img src="test/screenshots/ajout.png" width="220" alt="Le panneau d'ajout : montant, raison et catégorie devinée">
+  <img src="test/screenshots/calendrier_mois.png" width="220" alt="Le calendrier du mois, un smiley par jour">
+</p>
+<p align="center">
+  <img src="test/screenshots/repartition.png" width="220" alt="La répartition des dépenses par catégorie">
+  <img src="test/screenshots/reglages.png" width="220" alt="Les réglages : style des smileys et seuils">
+  <img src="test/screenshots/popup_widget.png" width="220" alt="La popup d'ajout ouverte depuis le widget">
+</p>
 
-## Où en est-on
+## Ce que fait l'app
 
-| Étape | Contenu | État |
-|---|---|---|
-| 1 | Projet, thème, base de données, ajout rapide, écran du jour avec smileys | ✅ |
-| 2 | Toucher pour modifier, glisser pour supprimer (avec Annuler), correction de catégorie (apprise), logo | ✅ |
-| 3 | Calendrier semaine / mois / année avec un smiley par case ; toucher un jour affiche ses dépenses en dessous | ✅ |
-| 4 | Répartition jour / semaine / mois : jauge par catégorie, comparaison avec la période d'avant, catégories dépliables | ✅ |
-| 5 | Réglages : style des smileys (ronds, feuilles, chats, étoiles) et seuils des humeurs pour une dépense, un jour et un mois | ✅ |
-| 6 | Widget écran d'accueil : pastille avec le smiley du jour, un tap ouvre la popup d'ajout | ✅ |
-| 7 | Finitions : choix du jour d'une dépense, vibrations, messages et calendrier aux couleurs de l'app, version 1.0.0 | ✅ |
+- **Ajout en deux secondes** : un pavé numérique, une raison (ou une des
+  suggestions), et la catégorie est devinée toute seule (« café » → Café &
+  boulangerie, « métro » → Transport…).
+- **Un smiley par dépense**, de *Ravi* à *Paniqué* selon le montant. Les
+  seuils se règlent : un café et un loyer n'ont pas la même échelle pour tout
+  le monde.
+- **Le résumé du jour** : le total, le smiley de la journée, une jauge par
+  catégorie et la liste des dépenses. Les flèches remontent aux jours
+  précédents.
+- **Un calendrier** en vue semaine, mois ou année, avec un smiley par jour (ou
+  par mois). Toucher un jour affiche ses dépenses.
+- **La répartition par catégorie** sur un jour, une semaine ou un mois, avec
+  la comparaison à la période d'avant (« 12 % de moins que la semaine
+  d'avant »).
+- **Un widget d'écran d'accueil** très discret : une pastille avec le smiley
+  du jour. Un tap ouvre juste le panneau d'ajout, sans lancer toute l'app.
+- **Quatre styles de smileys** au choix : ronds, feuilles, chats ou étoiles.
+- **Des catégories qui apprennent** : corriger la catégorie d'une dépense la
+  retient pour les prochaines avec la même raison.
 
-## Installer l'APK sur le téléphone
+En euros uniquement, et en français.
 
-À chaque push, GitHub Actions lance les tests puis construit l'APK.
-Il est publié dans la pré-release **`apk-<nom-de-la-branche>`** (onglet
-*Releases* du dépôt), toujours à jour avec le dernier commit de la branche.
+## Installer
 
-1. Depuis le téléphone, ouvrir la release de la branche et toucher le `.apk`.
-2. Autoriser l'installation depuis le navigateur si Android le demande.
-3. Les APK sont signés avec la clé de l'app (secrets `ANDROID_KEYSTORE_BASE64`,
-   `ANDROID_KEYSTORE_PASSWORD` et `ANDROID_KEY_ALIAS` dans *Settings › Secrets
-   and variables › Actions*) : chaque mise à jour s'installe par-dessus la
-   précédente et garde les données. La clé elle-même est gardée hors du dépôt ;
-   la perdre obligerait à désinstaller l'app (et ses données) pour changer.
+L'app n'est pas sur le Play Store : elle s'installe à partir d'un fichier APK.
 
-   Sans ces secrets, l'APK serait signé avec une clé de debug différente à
-   chaque construction (un avertissement le signale dans GitHub Actions).
+1. Sur le téléphone, ouvrir la page
+   **[Dernière version (APK)](https://github.com/X-ynea/daily-expenses-tracker/releases/tag/apk-main)**
+   et toucher `depenses-main.apk`.
+2. Android demande d'autoriser l'installation depuis le navigateur : accepter
+   (c'est le fonctionnement normal pour une app hors Play Store).
+3. Ouvrir **Dépenses**.
+
+Il faut Android 7.0 ou plus récent. Les nouvelles versions s'installent
+par-dessus l'ancienne, de la même façon, et gardent les dépenses.
 
 ### Ajouter le widget
 
 Appui long sur l'écran d'accueil › **Widgets** › **Dépenses** › **Ajout
-rapide**, puis le poser où tu veux. La pastille montre le smiley du jour ; un
-tap ouvre la popup d'ajout, sans ouvrir l'app.
+rapide**, puis poser la pastille où l'on veut.
 
-Côté code : `QuickAddWidgetProvider.kt` (la pastille) ouvre
-`QuickAddActivity.kt`, une fenêtre transparente qui lance le point d'entrée
-Dart `quickAddMain` (`lib/main.dart`). L'image du smiley est dessinée par
-l'app (`lib/features/home_widget/widget_sync.dart`).
+## Mode d'emploi
 
-## Organisation du code
+- **Ajouter une dépense** : le bouton **+** vert en bas de l'app, ou la
+  pastille de l'écran d'accueil. Pour une dépense d'un autre jour, toucher
+  « Aujourd'hui » sous le montant.
+- **Modifier** : toucher la dépense. **Supprimer** : la glisser vers la
+  gauche (« Annuler » reste proposé quelques secondes).
+- **Corriger une catégorie** : toucher son étiquette sur la dépense.
+- **Jour** : le + ajoute au jour affiché, pratique pour rattraper un oubli
+  de la veille.
+- **Calendrier** : toucher un jour montre ses dépenses en dessous ; en vue
+  année, toucher un mois l'ouvre.
+- **Répartition** : toucher une catégorie déplie ses dépenses.
+- **Réglages** : le style des smileys, et les seuils de chaque humeur pour
+  une dépense, le total d'un jour et le total d'un mois.
 
-```
-lib/
-├── main.dart                 # point d'entrée de l'app
-├── app/                      # thème, barre du bas, providers Riverpod
-├── core/
-│   ├── db/                   # base SQLite (Drift) + données de départ
-│   ├── money.dart            # centimes ↔ « 12,50 € », pavé numérique
-│   ├── smiley_scale.dart     # montant → humeur
-│   └── widgets/              # smiley dessiné, jauge, sélecteur Jour/Semaine/Mois…
-└── features/
-    ├── expenses/             # dépôt de données, catégorisation, choix de catégorie
-    ├── today/                # écran du jour
-    ├── calendar/             # calendrier semaine / mois / année
-    ├── breakdown/            # répartition par catégorie
-    ├── settings/             # réglages : style des smileys, seuils
-    ├── home_widget/          # mise à jour de la pastille d'écran d'accueil
-    └── quick_add/            # panneau d'ajout, et popup ouverte par le widget
-```
+## Vos données
 
-- Les montants sont stockés **en centimes** (entiers).
-- La catégorie est devinée à partir de mots-clés ; les corrections seront
-  apprises (`category_keywords.learned`).
-- Le code Drift généré (`database.g.dart`) est versionné. Après une
-  modification des tables : `dart run build_runner build`.
+- Tout est enregistré **sur le téléphone**, dans une base SQLite privée à
+  l'app. Il n'y a ni compte, ni serveur, ni synchronisation, ni statistiques
+  d'usage.
+- L'app **n'a pas accès à internet** : la version installée ne demande pas
+  cette permission.
+- **Désinstaller l'app efface les dépenses.** Il n'y a pas encore d'export ni
+  de sauvegarde dans l'app.
 
-## Développer
+## Pour les développeurs
+
+L'app est écrite en [Flutter](https://flutter.dev) (Android uniquement pour
+l'instant), avec [Riverpod](https://riverpod.dev) pour l'état et
+[Drift](https://drift.simonbinder.eu) pour la base SQLite. Le widget d'écran
+d'accueil est un petit bout de Kotlin, relié à l'app par
+[home_widget](https://pub.dev/packages/home_widget).
+
+### Lancer et tester
 
 ```bash
 flutter pub get
@@ -98,14 +104,79 @@ flutter test
 flutter run
 ```
 
-Captures de référence (générées par le test d'interface) :
+Les tests d'interface savent aussi prendre les captures d'écran de ce README
+(dans `test/screenshots/`) :
 
 ```bash
-SCREENSHOTS=1 flutter test --update-goldens test/app_flow_test.dart
+SCREENSHOTS=1 flutter test --update-goldens
 ```
 
-Logo : généré par `tool/make_icon.py` (icône adaptative Android, avec version monochrome).
+Le code Drift généré (`database.g.dart`) est versionné. Après une
+modification des tables :
 
-Polices : [Nunito](https://fonts.google.com/specimen/Nunito) et
-[Fraunces](https://fonts.google.com/specimen/Fraunces), licence SIL OFL
-(fichiers dans `assets/fonts/`).
+```bash
+dart run build_runner build
+```
+
+### Organisation du code
+
+```
+lib/
+├── main.dart                 # points d'entrée : l'app, et la popup du widget
+├── app/                      # thème, barre du bas, providers Riverpod
+├── core/
+│   ├── db/                   # base SQLite (Drift) et données de départ
+│   ├── money.dart            # centimes ↔ « 12,50 € », pavé numérique
+│   ├── smiley_scale.dart     # montant → humeur, styles, échelles de seuils
+│   └── widgets/              # smileys dessinés, jauge, sélecteurs…
+└── features/
+    ├── expenses/             # dépenses, catégorisation automatique
+    ├── today/                # écran du jour
+    ├── calendar/             # calendrier semaine / mois / année
+    ├── breakdown/            # répartition par catégorie
+    ├── settings/             # réglages : style des smileys, seuils
+    ├── home_widget/          # mise à jour de la pastille d'écran d'accueil
+    └── quick_add/            # panneau d'ajout, et popup ouverte par le widget
+android/app/src/main/kotlin/…
+├── QuickAddWidgetProvider.kt # la pastille d'écran d'accueil
+└── QuickAddActivity.kt       # fenêtre transparente qui lance la popup
+```
+
+Quelques choix :
+
+- Les montants sont stockés **en centimes** (entiers), jamais en décimaux.
+- La catégorie est devinée par mots-clés ; les corrections de l'utilisateur
+  passent avant (`category_keywords.learned`).
+- Les smileys sont **dessinés** (`CustomPainter`), pas des emojis : ils ont
+  le même rendu partout et peuvent changer de style.
+- La popup du widget est un second point d'entrée Dart (`quickAddMain`) lancé
+  dans une activité transparente. Les deux moteurs Flutter partagent la même
+  connexion à la base, pour que l'app voie tout de suite les ajouts.
+
+### Construire l'APK avec GitHub Actions
+
+À chaque push, [`.github/workflows/apk.yml`](.github/workflows/apk.yml) lance
+l'analyse et les tests, construit l'APK et le publie dans une pré-release
+**`apk-<branche>`**, toujours à jour avec le dernier commit de la branche.
+
+Pour que les mises à jour s'installent par-dessus les anciennes, tous les APK
+doivent être signés avec la même clé. Dans un fork, ajoutez la vôtre dans
+*Settings › Secrets and variables › Actions* :
+
+| Secret | Contenu |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | le fichier keystore, encodé en base64 |
+| `ANDROID_KEYSTORE_PASSWORD` | son mot de passe (le même pour la clé) |
+| `ANDROID_KEY_ALIAS` | l'alias de la clé |
+
+Sans ces secrets, l'APK est signé avec une clé de debug différente à chaque
+construction, et il faut désinstaller l'app (et perdre ses données) avant
+chaque mise à jour. Ne mettez jamais la clé dans le dépôt.
+
+## Crédits
+
+- Polices [Nunito](https://fonts.google.com/specimen/Nunito) et
+  [Fraunces](https://fonts.google.com/specimen/Fraunces), sous licence SIL
+  Open Font License (fichiers et licences dans `assets/fonts/`).
+- Logo généré par `tool/make_icon.py` (icône adaptative Android, avec une
+  version monochrome).
