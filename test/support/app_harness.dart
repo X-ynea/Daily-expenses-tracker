@@ -58,6 +58,7 @@ class AppHarness {
   static Future<AppHarness> start(
     WidgetTester tester, {
     Widget app = const CozyApp(),
+    List overrides = const [],
   }) async {
     tester.view.physicalSize = const Size(390 * 3, 844 * 3);
     tester.view.devicePixelRatio = 3;
@@ -71,7 +72,7 @@ class AppHarness {
     );
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(db)],
+        overrides: [databaseProvider.overrideWithValue(db), ...overrides],
         child: app,
       ),
     );

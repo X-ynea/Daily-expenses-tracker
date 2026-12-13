@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/db/database.dart';
 import '../core/smiley_scale.dart';
+import '../features/backup/backup_service.dart';
 import '../features/settings/settings_repository.dart';
 import '../features/expenses/expense_repository.dart';
 
@@ -95,3 +96,8 @@ List<int> currentThresholds(WidgetRef ref, ThresholdScale scale) =>
 
 List<int> currentExpenseThresholds(WidgetRef ref) =>
     currentThresholds(ref, ThresholdScale.expense);
+
+/// Sauvegarde et restauration de toute la base.
+final backupServiceProvider = Provider<BackupService>(
+  (ref) => BackupService(ref.watch(databaseProvider)),
+);

@@ -9,6 +9,7 @@ environment:
 dependencies:
   drift: ^2.36.0
   drift_flutter: ^0.3.1
+  file_picker: ^13.6.2
   flutter:
     sdk: flutter
   flutter_riverpod: ^3.5.0

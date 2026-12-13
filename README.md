@@ -40,6 +40,9 @@ d'internet : tout reste sur le téléphone.
 - **Quatre styles de smileys** au choix : ronds, feuilles, chats ou étoiles.
 - **Des catégories qui apprennent** : corriger la catégorie d'une dépense la
   retient pour les prochaines avec la même raison.
+- **Sauvegarde dans un fichier** : toutes les dépenses et les réglages, à
+  ranger où l'on veut et à restaurer plus tard, par exemple sur un nouveau
+  téléphone.
 
 En euros uniquement, et en français.
 
@@ -77,6 +80,11 @@ rapide**, puis poser la pastille où l'on veut.
 - **Répartition** : toucher une catégorie déplie ses dépenses.
 - **Réglages** : le style des smileys, et les seuils de chaque humeur pour
   une dépense, le total d'un jour et le total d'un mois.
+- **Sauvegarder** (dans Réglages) : crée un fichier
+  `depenses-sauvegarde-AAAA-MM-JJ.json`, qu'Android propose de ranger dans
+  Drive, un mail, les Téléchargements… **Restaurer** choisit un de ces
+  fichiers, affiche sa date et son nombre de dépenses, puis remplace toutes
+  les données actuelles après confirmation.
 
 ## Vos données
 
@@ -85,8 +93,12 @@ rapide**, puis poser la pastille où l'on veut.
   d'usage.
 - L'app **n'a pas accès à internet** : la version installée ne demande pas
   cette permission.
-- **Désinstaller l'app efface les dépenses.** Il n'y a pas encore d'export ni
-  de sauvegarde dans l'app.
+- **Désinstaller l'app efface les dépenses.** Pour les garder (changement de
+  téléphone, réinstallation), faire une sauvegarde dans Réglages et ranger le
+  fichier ailleurs que sur le téléphone. La sauvegarde se fait à la main :
+  l'app ne la fait pas toute seule.
+- Le fichier de sauvegarde n'est pas chiffré : il contient les dépenses en
+  clair, à ranger dans un endroit privé.
 
 ## Pour les développeurs
 
@@ -135,6 +147,7 @@ lib/
     ├── calendar/             # calendrier semaine / mois / année
     ├── breakdown/            # répartition par catégorie
     ├── settings/             # réglages : style des smileys, seuils
+    ├── backup/               # sauvegarde et restauration dans un fichier
     ├── home_widget/          # mise à jour de la pastille d'écran d'accueil
     └── quick_add/            # panneau d'ajout, et popup ouverte par le widget
 android/app/src/main/kotlin/…
