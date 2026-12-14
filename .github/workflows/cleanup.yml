@@ -1,0 +1,39 @@
+name: Nettoyage des APK
+
+# Supprime les pré-releases « apk-<branche> » des branches qui n'existent
+# plus (par exemple une fois fusionnées dans main puis supprimées).
+on:
+  delete:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Supprimer les pré-releases orphelines
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Les noms de branche, comme dans apk.yml : « / » devient « - ».
+          gh api "repos/$REPO/branches?per_page=100" --paginate --jq '.[].name' \
+            | sed 's|/|-|g' > branches.txt
+          echo "Branches :"; cat branches.txt
+          gh api "repos/$REPO/releases?per_page=100" --paginate \
+            --jq '.[] | select(.prerelease) | .tag_name' \
+            | grep '^apk-' > tags.txt || true
+          while read -r tag; do
+            if ! grep -qxF "${tag#apk-}" branches.txt; then
+              echo "Suppression de $tag"
+              gh release delete "$tag" --repo "$REPO" --cleanup-tag --yes
+            fi
+          done < tags.txt

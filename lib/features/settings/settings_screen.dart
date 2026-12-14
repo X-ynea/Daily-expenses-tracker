@@ -9,9 +9,11 @@ import '../../core/smiley_scale.dart';
 import '../../core/widgets/segmented_toggle.dart';
 import '../../core/widgets/smiley.dart';
 import '../backup/backup_section.dart';
+import '../categories/categories_section.dart';
 
 /// Réglages : style des smileys, seuils de chaque humeur (pour une
-/// dépense, le total d'un jour et le total d'un mois) et sauvegarde.
+/// dépense, le total d'un jour et le total d'un mois), catégories et
+/// sauvegarde.
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -91,6 +93,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 18),
+          const CategoriesSection(),
           const SizedBox(height: 18),
           const BackupSection(),
         ],

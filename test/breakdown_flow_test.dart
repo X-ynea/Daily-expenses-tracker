@@ -21,9 +21,11 @@ void main() {
       (4, 320, 'Croissant'),
       (7, 9000, 'Courses du mois'),
     ];
+    var today = 0;
     for (final (daysAgo, cents, reason) in expenses) {
       // Ramène dans la semaine en cours ce qui tomberait avant lundi.
       final back = daysAgo >= 7 ? daysAgo : daysAgo % now.weekday;
+      if (back == 0) today++;
       await app.run(
         () => app.repo.addExpense(
           amountCents: cents,
@@ -49,7 +51,8 @@ void main() {
     await tester.tap(find.text('Jour').first);
     await settle(tester);
     expect(find.text("Aujourd'hui"), findsOneWidget);
-    expect(find.text('2 dépenses'), findsOneWidget);
+    // Un lundi, toute la semaine tombe aujourd'hui.
+    expect(find.text('$today dépenses'), findsOneWidget);
 
     await tester.tap(find.text('Mois'));
     await settle(tester);

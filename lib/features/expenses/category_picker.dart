@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/db/database.dart';
+import '../categories/category_editor.dart';
 
 /// Ouvre la liste des catégories ; renvoie celle choisie (ou null).
 Future<Category?> showCategoryPicker(
@@ -80,6 +81,23 @@ class _CategoryPicker extends ConsumerWidget {
                         selectedTileColor: Cozy.card,
                         onTap: () => Navigator.of(context).pop(c),
                       ),
+                    ListTile(
+                      minTileHeight: 52,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      leading: const Icon(Icons.add_rounded, color: Cozy.sage),
+                      title: Text(
+                        'Nouvelle catégorie',
+                        style: nunito(16, weight: 800, color: Cozy.sage),
+                      ),
+                      onTap: () async {
+                        final created = await showCategoryEditor(context);
+                        if (created != null && context.mounted) {
+                          Navigator.of(context).pop(created);
+                        }
+                      },
+                    ),
                   ],
                 ),
               ),

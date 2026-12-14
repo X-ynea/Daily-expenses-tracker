@@ -40,6 +40,9 @@ d'internet : tout reste sur le téléphone.
 - **Quatre styles de smileys** au choix : ronds, feuilles, chats ou étoiles.
 - **Des catégories qui apprennent** : corriger la catégorie d'une dépense la
   retient pour les prochaines avec la même raison.
+- **Des catégories à soi** : en ajouter (« Animaux », « Santé »…), les
+  renommer, changer leur couleur ou les supprimer, depuis les Réglages ou
+  directement en corrigeant la catégorie d'une dépense.
 - **Sauvegarde dans un fichier** : toutes les dépenses et les réglages, à
   ranger où l'on veut et à restaurer plus tard, par exemple sur un nouveau
   téléphone.
@@ -72,14 +75,19 @@ rapide**, puis poser la pastille où l'on veut.
   « Aujourd'hui » sous le montant.
 - **Modifier** : toucher la dépense. **Supprimer** : la glisser vers la
   gauche (« Annuler » reste proposé quelques secondes).
-- **Corriger une catégorie** : toucher son étiquette sur la dépense.
+- **Corriger une catégorie** : toucher son étiquette sur la dépense. En bas
+  de la liste, **Nouvelle catégorie** en crée une et y range la dépense.
 - **Jour** : le + ajoute au jour affiché, pratique pour rattraper un oubli
   de la veille.
 - **Calendrier** : toucher un jour montre ses dépenses en dessous ; en vue
   année, toucher un mois l'ouvre.
 - **Répartition** : toucher une catégorie déplie ses dépenses.
 - **Réglages** : le style des smileys, et les seuils de chaque humeur pour
-  une dépense, le total d'un jour et le total d'un mois.
+  une dépense, le total d'un jour et le total d'un mois. Les catégories :
+  toucher une catégorie pour la renommer, changer sa couleur ou la
+  supprimer (ses dépenses passent dans « Autre »), et **Ajouter une
+  catégorie**. Le nom d'une catégorie sert aussi de mot-clé : une dépense
+  « Croquettes animaux » ira d'office dans « Animaux ».
 - **Sauvegarder** (dans Réglages) : crée un fichier
   `depenses-sauvegarde-AAAA-MM-JJ.json`, qu'Android propose de ranger dans
   Drive, un mail, les Téléchargements… **Restaurer** choisit un de ces
@@ -147,6 +155,7 @@ lib/
     ├── calendar/             # calendrier semaine / mois / année
     ├── breakdown/            # répartition par catégorie
     ├── settings/             # réglages : style des smileys, seuils
+    ├── categories/           # ajouter, modifier, supprimer des catégories
     ├── backup/               # sauvegarde et restauration dans un fichier
     ├── home_widget/          # mise à jour de la pastille d'écran d'accueil
     └── quick_add/            # panneau d'ajout, et popup ouverte par le widget
@@ -171,6 +180,9 @@ Quelques choix :
 À chaque push, [`.github/workflows/apk.yml`](.github/workflows/apk.yml) lance
 l'analyse et les tests, construit l'APK et le publie dans une pré-release
 **`apk-<branche>`**, toujours à jour avec le dernier commit de la branche.
+Quand une branche est supprimée,
+[`.github/workflows/cleanup.yml`](.github/workflows/cleanup.yml) supprime sa
+pré-release.
 
 Pour que les mises à jour s'installent par-dessus les anciennes, tous les APK
 doivent être signés avec la même clé. Dans un fork, ajoutez la vôtre dans

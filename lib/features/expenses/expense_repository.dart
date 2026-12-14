@@ -223,7 +223,11 @@ class ExpenseRepository {
 
   Stream<List<Category>> watchCategories() {
     final query = _db.select(_db.categories)
-      ..orderBy([(c) => OrderingTerm.asc(c.position)]);
+      ..orderBy([
+        // « Autre » toujours en dernier, même après une catégorie ajoutée.
+        (c) => OrderingTerm.asc(c.isFallback),
+        (c) => OrderingTerm.asc(c.position),
+      ]);
     return query.watch();
   }
 
