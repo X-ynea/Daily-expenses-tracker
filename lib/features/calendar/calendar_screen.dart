@@ -27,8 +27,11 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
   CalendarMode _mode = CalendarMode.month;
   DateTime _anchor = startOfDay(DateTime.now());
 
-  /// Le jour dont on montre le détail (null : aucun).
-  DateTime? _selected = startOfDay(DateTime.now());
+  /// Le jour dont on montre le détail (null : aucun). Partagé avec le
+  /// bouton +, qui y ajoute la dépense.
+  DateTime? get _selected => ref.read(calendarSelectedDayProvider);
+  set _selected(DateTime? day) =>
+      ref.read(calendarSelectedDayProvider.notifier).select(day);
 
   Period get _period => Period.of(_mode, _anchor);
 
@@ -65,6 +68,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.watch(calendarSelectedDayProvider);
     final today = startOfDay(DateTime.now());
     final period = _period;
     final totals =

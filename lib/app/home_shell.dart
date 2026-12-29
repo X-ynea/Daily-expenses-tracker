@@ -38,10 +38,15 @@ class HomeShell extends ConsumerWidget {
         current: tab,
         tabs: _tabs,
         onSelect: ref.read(homeTabProvider.notifier).select,
-        // Sur l'onglet Jour, la dépense va au jour affiché.
+        // Sur l'onglet Jour, la dépense va au jour affiché ; sur le
+        // calendrier, au jour sélectionné.
         onAdd: () => showQuickAdd(
           context,
-          day: tab == 0 ? ref.read(selectedDayProvider) : null,
+          day: switch (tab) {
+            0 => ref.read(selectedDayProvider),
+            1 => ref.read(calendarSelectedDayProvider),
+            _ => null,
+          },
         ),
       ),
     );

@@ -65,6 +65,18 @@ class HomeTab extends Notifier<int> {
 
 final homeTabProvider = NotifierProvider<HomeTab, int>(HomeTab.new);
 
+/// Le jour sélectionné dans le calendrier (null : aucun, par exemple en vue
+/// année). Le bouton + y ajoute la dépense quand on est sur le calendrier.
+class CalendarSelectedDay extends Notifier<DateTime?> {
+  @override
+  DateTime? build() => startOfDay(DateTime.now());
+
+  void select(DateTime? day) => state = day == null ? null : startOfDay(day);
+}
+
+final calendarSelectedDayProvider =
+    NotifierProvider<CalendarSelectedDay, DateTime?>(CalendarSelectedDay.new);
+
 /// Totaux par jour sur une période (début inclus, fin exclue).
 final dailyTotalsProvider =
     StreamProvider.family<Map<DateTime, int>, (DateTime, DateTime)>(

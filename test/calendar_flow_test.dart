@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/app_harness.dart';
 
@@ -61,6 +62,45 @@ void main() {
     await tester.tap(find.bySemanticsLabel(RegExp('^${monthName(now)},')));
     await settle(tester);
     expect(find.text('Dépense ${now.day}'), findsOneWidget);
+
+    await app.stop();
+  });
+
+  testWidgets('le + ajoute la dépense au jour sélectionné du calendrier', (
+    tester,
+  ) async {
+    final app = await AppHarness.start(tester);
+    final now = DateTime.now();
+    await tester.tap(find.text('Calendrier').last);
+    await settle(tester);
+
+    // Le 1er du mois (aujourd'hui, si on est le 1er).
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^\w+ 1 ')).first);
+    await settle(tester);
+
+    await tester.tap(find.byTooltip('Ajouter une dépense'));
+    await settle(tester);
+    final first = DateTime(now.year, now.month, 1);
+    // Le panneau d'ajout propose déjà ce jour.
+    final dayLabel = switch (now.day) {
+      1 => "Aujourd'hui",
+      2 => 'Hier',
+      _ => r'\S+ 1 ',
+    };
+    expect(find.bySemanticsLabel(RegExp('^Jour : $dayLabel')), findsOneWidget);
+    for (final k in ['7', ',', '5']) {
+      await tester.tap(find.text(k).last);
+      await settle(tester);
+    }
+    await tester.enterText(find.byType(TextField), 'Marché');
+    await tester.tap(find.text('Ajouter'));
+    await settle(tester);
+
+    final entries = await app.run(() => app.repo.watchDay(first).first);
+    expect(entries.single.expense.reason, 'Marché');
+    expect(entries.single.expense.amountCents, 750);
+    // Et il apparaît sous la grille.
+    expect(find.text('Marché'), findsOneWidget);
 
     await app.stop();
   });

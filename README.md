@@ -79,8 +79,8 @@ rapide**, puis poser la pastille où l'on veut.
   de la liste, **Nouvelle catégorie** en crée une et y range la dépense.
 - **Jour** : le + ajoute au jour affiché, pratique pour rattraper un oubli
   de la veille.
-- **Calendrier** : toucher un jour montre ses dépenses en dessous ; en vue
-  année, toucher un mois l'ouvre.
+- **Calendrier** : toucher un jour montre ses dépenses en dessous, et le +
+  ajoute alors la dépense à ce jour ; en vue année, toucher un mois l'ouvre.
 - **Répartition** : toucher une catégorie déplie ses dépenses.
 - **Réglages** : le style des smileys, et les seuils de chaque humeur pour
   une dépense, le total d'un jour et le total d'un mois. Les catégories :
