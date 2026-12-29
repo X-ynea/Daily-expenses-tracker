@@ -55,33 +55,15 @@ class SmileyPainter extends CustomPainter {
   final Mood mood;
   final SmileyStyle style;
 
-  static const _roundColors = [
+  /// Les couleurs des humeurs, les mêmes pour tous les styles : du vert
+  /// (Ravi) au rouge (Paniqué), en pastel. Content tire vers le vert et
+  /// Inquiet vers le rouge, pour bien les distinguer de Bof.
+  static const colors = [
     Color(0xFFD5E0BE),
-    Color(0xFFEAE2B8),
+    Color(0xFFDCE4AE),
     Color(0xFFF1D8B2),
-    Color(0xFFEDC0A2),
+    Color(0xFFEDB09C),
     Color(0xFFE3998A),
-  ];
-  static const _leafColors = [
-    Color(0xFFB9CF94),
-    Color(0xFFCFD79C),
-    Color(0xFFE7D28E),
-    Color(0xFFDDAA70),
-    Color(0xFFBE8B60),
-  ];
-  static const _catColors = [
-    Color(0xFFF0D3A8),
-    Color(0xFFEEDAB8),
-    Color(0xFFE9D7C0),
-    Color(0xFFE3C3A8),
-    Color(0xFFDDA58C),
-  ];
-  static const _starColors = [
-    Color(0xFFF2C95E),
-    Color(0xFFEFD487),
-    Color(0xFFE7D6AE),
-    Color(0xFFD9C7AE),
-    Color(0xFFC7B6A6),
   ];
 
   int get _m => mood.index;
@@ -153,7 +135,7 @@ class SmileyPainter extends CustomPainter {
   }
 
   void _round(Canvas canvas) {
-    canvas.drawCircle(const Offset(20, 20), 19, _fill(_roundColors[_m]));
+    canvas.drawCircle(const Offset(20, 20), 19, _fill(colors[_m]));
     _face(canvas);
   }
 
@@ -178,7 +160,7 @@ class SmileyPainter extends CustomPainter {
       ..cubicTo(15, 36.5, 9, 33, 6.5, 26)
       ..cubicTo(4, 17, 9, 7, 20, 2.5)
       ..close();
-    canvas.drawPath(leaf, _fill(_leafColors[_m]));
+    canvas.drawPath(leaf, _fill(colors[_m]));
     if (mood == Mood.panique) {
       final spot = _fill(const Color(0xFF9A6B45));
       canvas
@@ -198,7 +180,7 @@ class SmileyPainter extends CustomPainter {
 
   /// Chat : les oreilles s'aplatissent à mesure que ça coûte cher.
   void _cat(Canvas canvas) {
-    final color = _catColors[_m];
+    final color = colors[_m];
     const ears = [
       [8.0, 17.0, 9.0, 3.0, 18.0, 10.0],
       [8.0, 17.0, 9.0, 3.5, 18.0, 10.0],
@@ -320,7 +302,7 @@ class SmileyPainter extends CustomPainter {
   /// Étoile : dorée et scintillante, puis elle pâlit et tombe.
   void _star(Canvas canvas) {
     const rotations = [0.0, 0.0, -6.0, -14.0, -28.0];
-    final color = _starColors[_m];
+    final color = colors[_m];
     final star = Path();
     for (var i = 0; i < 10; i++) {
       final a = -math.pi / 2 + i * math.pi / 5;
