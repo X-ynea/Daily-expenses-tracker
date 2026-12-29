@@ -59,11 +59,11 @@ class SmileyPainter extends CustomPainter {
   /// (Ravi) au rouge (Paniqué), en pastel. Content tire vers le vert et
   /// Inquiet vers le rouge, pour bien les distinguer de Bof.
   static const colors = [
-    Color(0xFFD5E0BE),
+    Color(0xFFB9D89F),
     Color(0xFFDCE4AE),
     Color(0xFFF1D8B2),
     Color(0xFFEDB09C),
-    Color(0xFFE3998A),
+    Color(0xFFE07F72),
   ];
 
   int get _m => mood.index;
