@@ -7,6 +7,7 @@ import 'app/home_shell.dart';
 import 'app/theme.dart';
 import 'features/home_widget/widget_sync.dart';
 import 'features/quick_add/quick_add_app.dart';
+import 'features/subscriptions/subscription_reminders.dart';
 
 Future<void> _setUp() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +34,8 @@ class CozyApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Garde le widget d'écran d'accueil à jour tant que l'app est ouverte.
     ref.watch(homeWidgetUpdaterProvider);
+    // Et les rappels d'abonnements programmés.
+    ref.watch(subscriptionRemindersUpdaterProvider);
     return MaterialApp(
       title: 'Dépenses',
       debugShowCheckedModeBanner: false,

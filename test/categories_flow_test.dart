@@ -16,8 +16,7 @@ void main() {
 
   testWidgets('ajouter, renommer et supprimer une catégorie', (tester) async {
     final app = await AppHarness.start(tester);
-    await tester.tap(find.text('Réglages').last);
-    await settle(tester);
+    await openSettingsPage(tester);
 
     final add = find.text('Ajouter une catégorie');
     await tester.scrollUntilVisible(add, 300, scrollable: settingsScrollable());

@@ -103,3 +103,16 @@ class AppHarness {
     await closing;
   }
 }
+
+/// Ouvre les réglages avec la roue en haut à droite.
+Future<void> openSettingsPage(WidgetTester tester) async {
+  await tester.tap(find.byTooltip('Réglages').first);
+  await settle(tester);
+}
+
+/// Revient des réglages à la page d'avant (bouton retour d'Android : le
+/// bouton « Retour » peut avoir défilé hors de l'écran).
+Future<void> closeSettingsPage(WidgetTester tester) async {
+  await tester.binding.handlePopRoute();
+  await settle(tester);
+}

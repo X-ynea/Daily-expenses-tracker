@@ -37,8 +37,7 @@ void main() {
       () => app.repo.addExpense(amountCents: 420, reason: 'Café', at: now),
     );
 
-    await tester.tap(find.text('Réglages').last);
-    await settle(tester);
+    await openSettingsPage(tester);
     final save = find.text('Sauvegarder');
     await tester.scrollUntilVisible(
       save,
@@ -88,8 +87,7 @@ void main() {
       tester,
       overrides: [backupFilesProvider.overrideWithValue(files)],
     );
-    await tester.tap(find.text('Réglages').last);
-    await settle(tester);
+    await openSettingsPage(tester);
     final restore = find.text('Restaurer');
     await tester.scrollUntilVisible(
       restore,

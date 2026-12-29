@@ -10,6 +10,8 @@ import '../categories/category_editor.dart';
 Future<Category?> showCategoryPicker(
   BuildContext context, {
   required int? currentId,
+  String hint =
+      'Ton choix sera retenu pour les prochaines dépenses avec la même raison.',
 }) {
   return showModalBottomSheet<Category>(
     context: context,
@@ -17,14 +19,15 @@ Future<Category?> showCategoryPicker(
     isScrollControlled: true,
     useSafeArea: true,
     barrierColor: Cozy.inkDeep.withValues(alpha: 0.45),
-    builder: (_) => _CategoryPicker(currentId: currentId),
+    builder: (_) => _CategoryPicker(currentId: currentId, hint: hint),
   );
 }
 
 class _CategoryPicker extends ConsumerWidget {
-  const _CategoryPicker({required this.currentId});
+  const _CategoryPicker({required this.currentId, required this.hint});
 
   final int? currentId;
+  final String hint;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -49,11 +52,7 @@ class _CategoryPicker extends ConsumerWidget {
               ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                child: Text(
-                  'Ton choix sera retenu pour les prochaines dépenses '
-                  'avec la même raison.',
-                  style: nunito(13, color: Cozy.muted),
-                ),
+                child: Text(hint, style: nunito(13, color: Cozy.muted)),
               ),
               Flexible(
                 child: ListView(

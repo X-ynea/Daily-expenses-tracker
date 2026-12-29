@@ -26,7 +26,9 @@ class BackupService {
   final AppDatabase db;
 
   static const formatName = 'depenses-cozy';
-  static const formatVersion = 1;
+
+  /// v2 : abonnements. Une sauvegarde v1 se restaure sans abonnement.
+  static const formatVersion = 2;
 
   /// Le contenu complet de la base, prêt à écrire dans un fichier.
   Future<Uint8List> export({DateTime? now}) async {
@@ -47,6 +49,13 @@ class BackupService {
       ],
       'settings': [
         for (final s in await db.select(db.settings).get()) s.toJson(),
+      ],
+      'subscriptions': [
+        for (final s in await db.select(db.subscriptions).get()) s.toJson(),
+      ],
+      'subscriptionMonths': [
+        for (final m in await db.select(db.subscriptionMonths).get())
+          m.toJson(),
       ],
     };
     return Uint8List.fromList(
@@ -82,6 +91,13 @@ class BackupService {
         throw const FormatException('Cette sauvegarde est incomplète.');
       }
     }
+    for (final key in const ['subscriptions', 'subscriptionMonths']) {
+      final value = decoded[key];
+      if (version >= 2 && value is! List) {
+        throw const FormatException('Cette sauvegarde est incomplète.');
+      }
+      decoded[key] = value ?? const [];
+    }
     final createdAt = DateTime.tryParse('${decoded['createdAt']}');
     if (createdAt == null) {
       throw const FormatException('Cette sauvegarde est incomplète.');
@@ -106,8 +122,12 @@ class BackupService {
     final expenses = rows('expenses', Expense.fromJson);
     final levels = rows('smileyLevels', SmileyLevel.fromJson);
     final settings = rows('settings', Setting.fromJson);
+    final subscriptions = rows('subscriptions', Subscription.fromJson);
+    final months = rows('subscriptionMonths', SubscriptionMonth.fromJson);
 
     await db.transaction(() async {
+      await db.delete(db.subscriptionMonths).go();
+      await db.delete(db.subscriptions).go();
       await db.delete(db.expenses).go();
       await db.delete(db.categoryKeywords).go();
       await db.delete(db.categories).go();
@@ -119,6 +139,8 @@ class BackupService {
         b.insertAll(db.expenses, expenses);
         b.insertAll(db.smileyLevels, levels);
         b.insertAll(db.settings, settings);
+        b.insertAll(db.subscriptions, subscriptions);
+        b.insertAll(db.subscriptionMonths, months);
       });
     });
   }

@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/money.dart';
 import '../../core/smiley_scale.dart';
+import '../../core/widgets/page_header.dart';
 import '../../core/widgets/category_gauge.dart';
 import '../../core/widgets/segmented_toggle.dart';
 import '../../core/widgets/smiley.dart';
@@ -57,7 +58,7 @@ class _BreakdownScreenState extends ConsumerState<BreakdownScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
         children: [
-          Text('Répartition', style: fraunces(32)),
+          const PageHeader(title: 'Répartition'),
           const SizedBox(height: 12),
           SegmentedToggle(
             options: const {

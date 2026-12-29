@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/money.dart';
 import '../../core/smiley_scale.dart';
+import '../../core/widgets/page_header.dart';
 import '../../core/widgets/category_gauge.dart';
 import '../../core/widgets/smiley.dart';
 import '../expenses/expense_repository.dart';
@@ -66,63 +67,33 @@ class _Header extends ConsumerWidget {
         : DateFormat('d MMMM', 'fr_FR').format(day);
     final notifier = ref.read(selectedDayProvider.notifier);
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: GestureDetector(
-            onTap: isToday ? null : notifier.today,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  dateLabel,
-                  style: nunito(14, weight: 600, color: Cozy.muted),
-                ),
-                Text(title, style: fraunces(32)),
-              ],
+        PageHeader(title: title, onTitleTap: isToday ? null : notifier.today),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                dateLabel,
+                style: nunito(15, weight: 700, color: Cozy.muted),
+              ),
             ),
-          ),
-        ),
-        _RoundButton(
-          icon: Icons.chevron_left_rounded,
-          tooltip: 'Jour précédent',
-          onPressed: notifier.previous,
-        ),
-        const SizedBox(width: 8),
-        _RoundButton(
-          icon: Icons.chevron_right_rounded,
-          tooltip: 'Jour suivant',
-          onPressed: isToday ? null : notifier.next,
+            RoundIconButton(
+              icon: Icons.chevron_left_rounded,
+              tooltip: 'Jour précédent',
+              onPressed: notifier.previous,
+            ),
+            const SizedBox(width: 8),
+            RoundIconButton(
+              icon: Icons.chevron_right_rounded,
+              tooltip: 'Jour suivant',
+              onPressed: isToday ? null : notifier.next,
+            ),
+          ],
         ),
       ],
-    );
-  }
-}
-
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onPressed,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return IconButton(
-      onPressed: onPressed,
-      tooltip: tooltip,
-      icon: Icon(icon),
-      style: IconButton.styleFrom(
-        backgroundColor: Cozy.card,
-        foregroundColor: Cozy.ink,
-        disabledBackgroundColor: Cozy.card,
-        disabledForegroundColor: Cozy.disabled,
-        fixedSize: const Size(44, 44),
-      ),
     );
   }
 }

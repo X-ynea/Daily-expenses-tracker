@@ -87,7 +87,8 @@ class CategoryRepository {
     return row.read(count) ?? 0;
   }
 
-  /// Supprime une catégorie : ses dépenses passent dans « Autre », et ses
+  /// Supprime une catégorie : ses dépenses et abonnements passent dans
+  /// « Autre », et ses
   /// mots-clés sont oubliés. « Autre » ne peut pas être supprimée.
   Future<void> delete(int id) async {
     await _db.transaction(() async {
@@ -108,6 +109,9 @@ class CategoryRepository {
           categorySource: const Value('auto'),
         ),
       );
+      await (_db.update(_db.subscriptions)
+            ..where((s) => s.categoryId.equals(id)))
+          .write(SubscriptionsCompanion(categoryId: Value(fallback.id)));
       await (_db.delete(
         _db.categoryKeywords,
       )..where((k) => k.categoryId.equals(id))).go();

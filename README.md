@@ -15,7 +15,7 @@ d'internet : tout reste sur le téléphone.
 </p>
 <p align="center">
   <img src="test/screenshots/repartition.png" width="220" alt="La répartition des dépenses par catégorie">
-  <img src="test/screenshots/reglages.png" width="220" alt="Les réglages : style des smileys et seuils">
+  <img src="test/screenshots/abonnements.png" width="220" alt="Les abonnements du mois, à cocher une fois prélevés">
   <img src="test/screenshots/popup_widget.png" width="220" alt="La popup d'ajout ouverte depuis le widget">
 </p>
 
@@ -43,7 +43,14 @@ d'internet : tout reste sur le téléphone.
 - **Des catégories à soi** : en ajouter (« Animaux », « Santé »…), les
   renommer, changer leur couleur ou les supprimer, depuis les Réglages ou
   directement en corrigeant la catégorie d'une dépense.
-- **Sauvegarde dans un fichier** : toutes les dépenses et les réglages, à
+- **Le suivi des abonnements** : chaque mois, la liste des abonnements en
+  cours avec leur prix et une case à cocher une fois prélevés. Cocher ajoute
+  la dépense au calendrier, au jour du prélèvement. Quand un prix change,
+  l'ancien reste affiché, barré.
+- **Un rappel le lendemain d'un prélèvement** : une notification invite à
+  vérifier son compte, tant que l'abonnement n'est pas coché.
+- **Sauvegarde dans un fichier** : toutes les dépenses, les abonnements et les
+  réglages, à
   ranger où l'on veut et à restaurer plus tard, par exemple sur un nouveau
   téléphone.
 
@@ -81,8 +88,20 @@ rapide**, puis poser la pastille où l'on veut.
   de la veille.
 - **Calendrier** : toucher un jour montre ses dépenses en dessous, et le +
   ajoute alors la dépense à ce jour ; en vue année, toucher un mois l'ouvre.
+- **Abonnements** : **Ajouter un abonnement** demande son nom, son prix, le
+  jour du prélèvement et sa catégorie. La case ronde le marque comme
+  prélevé et ajoute la dépense au calendrier ; la décocher la retire.
+  Toucher le prix le change : pour le mois en cours, le nouveau prix vaut
+  aussi pour les mois suivants, et le mois d'avant garde l'ancien. Toucher
+  l'abonnement le modifie ou le supprime (les mois déjà cochés restent). Les
+  flèches passent d'un mois à l'autre.
+- **Rappels** : le lendemain d'un prélèvement prévu, vers 10 h, une
+  notification « Abonnement Netflix — Prélevé hier ? » invite à vérifier son
+  compte. Elle ne vient pas si l'abonnement est déjà coché. Toucher la
+  notification ouvre le mois concerné. Android demande l'autorisation
+  d'afficher des notifications au premier abonnement ajouté.
 - **Répartition** : toucher une catégorie déplie ses dépenses.
-- **Réglages** : le style des smileys, et les seuils de chaque humeur pour
+- **Réglages** (la roue en haut à droite de chaque page) : le style des smileys, et les seuils de chaque humeur pour
   une dépense, le total d'un jour et le total d'un mois. Les catégories :
   toucher une catégorie pour la renommer, changer sa couleur ou la
   supprimer (ses dépenses passent dans « Autre »), et **Ajouter une
@@ -100,7 +119,9 @@ rapide**, puis poser la pastille où l'on veut.
   l'app. Il n'y a ni compte, ni serveur, ni synchronisation, ni statistiques
   d'usage.
 - L'app **n'a pas accès à internet** : la version installée ne demande pas
-  cette permission.
+  cette permission. Les rappels d'abonnements sont programmés sur le
+  téléphone lui-même ; c'est pour eux que l'app demande d'afficher des
+  notifications, et de les reprogrammer après un redémarrage.
 - **Désinstaller l'app efface les dépenses.** Pour les garder (changement de
   téléphone, réinstallation), faire une sauvegarde dans Réglages et ranger le
   fichier ailleurs que sur le téléphone. La sauvegarde se fait à la main :
@@ -154,6 +175,7 @@ lib/
     ├── today/                # écran du jour
     ├── calendar/             # calendrier semaine / mois / année
     ├── breakdown/            # répartition par catégorie
+    ├── subscriptions/        # abonnements du mois, rappels du lendemain
     ├── settings/             # réglages : style des smileys, seuils
     ├── categories/           # ajouter, modifier, supprimer des catégories
     ├── backup/               # sauvegarde et restauration dans un fichier
@@ -174,6 +196,13 @@ Quelques choix :
 - La popup du widget est un second point d'entrée Dart (`quickAddMain`) lancé
   dans une activité transparente. Les deux moteurs Flutter partagent la même
   connexion à la base, pour que l'app voie tout de suite les ajouts.
+- La base a un numéro de version (`schemaVersion`). La v2 a ajouté les
+  tables des abonnements sans toucher aux autres ; `test/migration_test.dart`
+  vérifie qu'une base v1 (schéma dans `test/fixtures/schema_v1.sql`) garde
+  ses données.
+- Les rappels sont des notifications programmées en local
+  (`flutter_local_notifications`), reprogrammées à chaque changement des
+  abonnements.
 
 ### Construire l'APK avec GitHub Actions
 

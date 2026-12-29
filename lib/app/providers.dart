@@ -5,6 +5,7 @@ import '../core/smiley_scale.dart';
 import '../features/backup/backup_service.dart';
 import '../features/categories/category_repository.dart';
 import '../features/settings/settings_repository.dart';
+import '../features/subscriptions/subscription_repository.dart';
 import '../features/expenses/expense_repository.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -65,6 +66,22 @@ class HomeTab extends Notifier<int> {
 
 final homeTabProvider = NotifierProvider<HomeTab, int>(HomeTab.new);
 
+/// L'index de l'onglet Abonnements dans la barre du bas.
+const subscriptionsTab = 2;
+
+/// Le mois affiché sur la page Abonnements (le 1er du mois).
+class SubscriptionsMonth extends Notifier<DateTime> {
+  @override
+  DateTime build() => monthOf(DateTime.now());
+
+  void show(DateTime month) => state = monthOf(month);
+
+  void shift(int delta) => state = addMonths(state, delta);
+}
+
+final subscriptionsMonthProvider =
+    NotifierProvider<SubscriptionsMonth, DateTime>(SubscriptionsMonth.new);
+
 /// Le jour sélectionné dans le calendrier (null : aucun, par exemple en vue
 /// année). Le bouton + y ajoute la dépense quand on est sur le calendrier.
 class CalendarSelectedDay extends Notifier<DateTime?> {
@@ -119,3 +136,15 @@ final backupServiceProvider = Provider<BackupService>(
 final categoryRepositoryProvider = Provider<CategoryRepository>(
   (ref) => CategoryRepository(ref.watch(databaseProvider)),
 );
+
+/// Les abonnements.
+final subscriptionRepositoryProvider = Provider<SubscriptionRepository>(
+  (ref) => SubscriptionRepository(ref.watch(databaseProvider)),
+);
+
+/// Les abonnements d'un mois (le 1er du mois).
+final subscriptionMonthProvider =
+    StreamProvider.family<List<SubscriptionLine>, DateTime>(
+      (ref, month) =>
+          ref.watch(subscriptionRepositoryProvider).watchMonth(month),
+    );

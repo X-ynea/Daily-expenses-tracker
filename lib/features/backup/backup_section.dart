@@ -27,7 +27,7 @@ class _BackupSectionState extends ConsumerState<BackupSection> {
         Text('Sauvegarde', style: nunito(18, weight: 800)),
         const SizedBox(height: 8),
         Text(
-          'Toutes tes dépenses et tes réglages dans un fichier, à ranger où '
+          'Toutes tes dépenses, abonnements et réglages dans un fichier, à ranger où '
           'tu veux (Drive, mail…). Pratique pour changer de téléphone.',
           style: nunito(13, weight: 600, color: Cozy.muted),
         ),

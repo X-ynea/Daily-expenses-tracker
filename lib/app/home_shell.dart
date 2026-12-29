@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/breakdown/breakdown_screen.dart';
 import '../features/calendar/calendar_screen.dart';
 import '../features/quick_add/quick_add_panel.dart';
-import '../features/settings/settings_screen.dart';
+import '../features/subscriptions/subscriptions_screen.dart';
 import '../features/today/today_screen.dart';
 import 'providers.dart';
 import 'theme.dart';
@@ -17,8 +17,8 @@ class HomeShell extends ConsumerWidget {
   static const _tabs = [
     (Icons.emoji_emotions_outlined, Icons.emoji_emotions_rounded, 'Jour'),
     (Icons.calendar_month_outlined, Icons.calendar_month_rounded, 'Calendrier'),
+    (Icons.event_repeat_outlined, Icons.event_repeat_rounded, 'Abonnements'),
     (Icons.pie_chart_outline_rounded, Icons.pie_chart_rounded, 'Répartition'),
-    (Icons.settings_outlined, Icons.settings_rounded, 'Réglages'),
   ];
 
   @override
@@ -30,8 +30,8 @@ class HomeShell extends ConsumerWidget {
         children: const [
           TodayScreen(),
           CalendarScreen(),
+          SubscriptionsScreen(),
           BreakdownScreen(),
-          SettingsScreen(),
         ],
       ),
       bottomNavigationBar: _BottomBar(

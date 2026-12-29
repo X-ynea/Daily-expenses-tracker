@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/money.dart';
 import '../../core/smiley_scale.dart';
+import '../../core/widgets/page_header.dart';
 import '../../core/widgets/segmented_toggle.dart';
 import '../../core/widgets/smiley.dart';
 import '../backup/backup_section.dart';
@@ -14,6 +15,13 @@ import '../categories/categories_section.dart';
 /// Réglages : style des smileys, seuils de chaque humeur (pour une
 /// dépense, le total d'un jour et le total d'un mois), catégories et
 /// sauvegarde.
+/// Ouvre les réglages par-dessus la page en cours (roue en haut à droite).
+Future<void> openSettings(BuildContext context) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    builder: (_) => const Scaffold(body: SettingsScreen()),
+  ),
+);
+
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -39,9 +47,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
         children: [
-          Text('Réglages', style: fraunces(32)),
+          Row(
+            children: [
+              RoundIconButton(
+                icon: Icons.arrow_back_rounded,
+                tooltip: 'Retour',
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+              const SizedBox(width: 14),
+              Expanded(child: Text('Réglages', style: fraunces(32))),
+            ],
+          ),
           const SizedBox(height: 20),
           Text('Style des smileys', style: nunito(18, weight: 800)),
           const SizedBox(height: 10),

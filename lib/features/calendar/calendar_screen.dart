@@ -6,6 +6,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../core/money.dart';
 import '../../core/smiley_scale.dart';
+import '../../core/widgets/page_header.dart';
 import '../../core/widgets/segmented_toggle.dart';
 import '../../core/widgets/smiley.dart';
 import '../expenses/expense_repository.dart' show startOfDay;
@@ -82,7 +83,7 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 120),
         children: [
-          Text('Calendrier', style: fraunces(32)),
+          const PageHeader(title: 'Calendrier'),
           const SizedBox(height: 12),
           SegmentedToggle(
             options: const {

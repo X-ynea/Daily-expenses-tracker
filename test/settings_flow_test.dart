@@ -20,8 +20,7 @@ void main() {
       ),
     );
 
-    await tester.tap(find.text('Réglages').last);
-    await settle(tester);
+    await openSettingsPage(tester);
     await app.screenshot('reglages');
 
     // Choisir les chats : tous les smileys de l'app changent.
@@ -29,16 +28,14 @@ void main() {
     await settle(tester);
 
     // 12 € est « Content » avec les seuils par défaut (5 / 15 €)…
-    await tester.tap(find.text('Jour').last);
-    await settle(tester);
+    await closeSettingsPage(tester);
     final painters = todayPainters(tester);
     expect(painters, isNotEmpty);
     expect(painters.every((p) => p.style == SmileyStyle.chats), isTrue);
     expect(todayPainters(tester).map((p) => p.mood), contains(Mood.content));
 
     // … et devient « Bof » si le seuil de Content descend à 10 €.
-    await tester.tap(find.text('Réglages').last);
-    await settle(tester);
+    await openSettingsPage(tester);
     final field = find.descendant(
       of: find.byKey(const ValueKey('seuil-content')),
       matching: find.byType(TextField),
@@ -65,8 +62,7 @@ void main() {
     await settle(tester);
     expect(find.textContaining('Le seuil doit être entre'), findsOneWidget);
 
-    await tester.tap(find.text('Jour').last);
-    await settle(tester);
+    await closeSettingsPage(tester);
     expect(todayPainters(tester).map((p) => p.mood), contains(Mood.bof));
 
     await app.stop();

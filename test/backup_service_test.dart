@@ -5,6 +5,7 @@ import 'package:depenses_cozy/core/smiley_scale.dart';
 import 'package:depenses_cozy/features/backup/backup_service.dart';
 import 'package:depenses_cozy/features/expenses/expense_repository.dart';
 import 'package:depenses_cozy/features/settings/settings_repository.dart';
+import 'package:depenses_cozy/features/subscriptions/subscription_repository.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -50,6 +51,17 @@ void main() {
         8000,
       ]);
 
+      final subs = SubscriptionRepository(source);
+      final netflix = await subs.add(
+        name: 'Netflix',
+        amountCents: 1399,
+        dayOfMonth: 5,
+        categoryId: categories.last.id,
+        fromMonth: DateTime(2026, 11),
+      );
+      await subs.setPaid(netflix, DateTime(2026, 12), true);
+      await subs.setPrice(netflix, DateTime(2026, 12), 1599);
+
       // La base cible a déjà d'autres dépenses : elles sont remplacées.
       await ExpenseRepository(target)
           .addExpense(amountCents: 100, reason: 'Ancienne', at: at);
@@ -57,7 +69,7 @@ void main() {
       final bytes = await BackupService(source)
           .export(now: DateTime(2026, 12, 13, 18));
       final info = BackupService.parse(bytes);
-      expect(info.expenseCount, 2);
+      expect(info.expenseCount, 3); // dont Netflix, cochée
       expect(info.createdAt, DateTime(2026, 12, 13, 18));
 
       await BackupService(target).restore(info);
@@ -89,6 +101,25 @@ void main() {
       );
     },
   );
+
+  test('une sauvegarde v1 (sans abonnements) se restaure encore', () async {
+    final v1 = jsonDecode(
+      utf8.decode(await BackupService(source).export()),
+    ) as Map<String, dynamic>;
+    v1['version'] = 1;
+    v1.remove('subscriptions');
+    v1.remove('subscriptionMonths');
+    final info = BackupService.parse(utf8.encode(jsonEncode(v1)));
+    await SubscriptionRepository(target).add(
+      name: 'Ancien',
+      amountCents: 100,
+      dayOfMonth: 1,
+      categoryId: 1,
+      fromMonth: DateTime(2026, 12),
+    );
+    await BackupService(target).restore(info);
+    expect(await target.select(target.subscriptions).get(), isEmpty);
+  });
 
   test('un fichier qui n’est pas une sauvegarde est refusé', () {
     expect(
