@@ -62,7 +62,6 @@ class _BreakdownScreenState extends ConsumerState<BreakdownScreen> {
           const SizedBox(height: 12),
           SegmentedToggle(
             options: const {
-              CalendarMode.day: 'Jour',
               CalendarMode.week: 'Semaine',
               CalendarMode.month: 'Mois',
             },

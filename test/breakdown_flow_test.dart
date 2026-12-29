@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:depenses_cozy/core/widgets/segmented_toggle.dart';
+import 'package:depenses_cozy/features/calendar/calendar_math.dart';
+
 import 'support/app_harness.dart';
 
 void main() {
@@ -21,11 +24,9 @@ void main() {
       (4, 320, 'Croissant'),
       (7, 9000, 'Courses du mois'),
     ];
-    var today = 0;
     for (final (daysAgo, cents, reason) in expenses) {
       // Ramène dans la semaine en cours ce qui tomberait avant lundi.
       final back = daysAgo >= 7 ? daysAgo : daysAgo % now.weekday;
-      if (back == 0) today++;
       await app.run(
         () => app.repo.addExpense(
           amountCents: cents,
@@ -48,11 +49,14 @@ void main() {
     expect(find.text('Courses du mois'), findsNothing);
     await app.screenshot('repartition');
 
-    await tester.tap(find.text('Jour').first);
-    await settle(tester);
-    expect(find.text("Aujourd'hui"), findsOneWidget);
-    // Un lundi, toute la semaine tombe aujourd'hui.
-    expect(find.text('$today dépenses'), findsOneWidget);
+    // Plus de « Jour » ici : il a son propre onglet.
+    expect(
+      find.descendant(
+        of: find.byType(SegmentedToggle<CalendarMode>),
+        matching: find.text('Jour'),
+      ),
+      findsNothing,
+    );
 
     await tester.tap(find.text('Mois'));
     await settle(tester);

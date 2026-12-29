@@ -32,7 +32,7 @@ d'internet : tout reste sur le téléphone.
   précédents.
 - **Un calendrier** en vue semaine, mois ou année, avec un smiley par jour (ou
   par mois). Toucher un jour affiche ses dépenses.
-- **La répartition par catégorie** sur un jour, une semaine ou un mois, avec
+- **La répartition par catégorie** sur une semaine ou un mois, avec
   la comparaison à la période d'avant (« 12 % de moins que la semaine
   d'avant »).
 - **Un widget d'écran d'accueil** très discret : une pastille avec le smiley
