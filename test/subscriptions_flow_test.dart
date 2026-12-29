@@ -30,6 +30,12 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('Loisirs').last);
     await settle(tester);
+    // Jour du prélèvement, sur la grille : le 1er, puis aujourd'hui.
+    await tester.tap(find.bySemanticsLabel('Le 1'));
+    await settle(tester);
+    expect(find.text('Prélevé le 1 de chaque mois'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Le ${now.day}'));
+    await settle(tester);
     await app.screenshot('abonnement_nouveau');
     await tester.tap(find.text('Ajouter'));
     await settle(tester);
@@ -79,6 +85,32 @@ void main() {
     await settle(tester);
     day = await app.run(() => app.repo.watchDay(today).first);
     expect(day, isEmpty);
+
+    // Archiver (fin d'abonnement) : ce mois-ci est le dernier.
+    await tester.tap(find.text('Netflix'));
+    await settle(tester);
+    await tester.tap(find.text('Archiver'));
+    await settle(tester);
+    await tester.tap(find.text('Archiver').last);
+    await settle(tester);
+    expect(find.text('Netflix'), findsOneWidget);
+    // Le mois prochain, il est dans « Terminés », replié.
+    await tester.tap(find.byTooltip('Mois suivant'));
+    await settle(tester);
+    expect(find.text('Netflix'), findsNothing);
+    await tester.tap(find.text('Terminés (1)'));
+    await settle(tester);
+    expect(find.text('Netflix'), findsOneWidget);
+    await app.screenshot('abonnements_termines');
+
+    // Supprimer pour de bon.
+    await tester.tap(find.byTooltip('Supprimer Netflix'));
+    await settle(tester);
+    await tester.tap(find.text('Supprimer').last);
+    await settle(tester);
+    expect(find.textContaining('Terminés'), findsNothing);
+    final left = await app.run(() => app.db.select(app.db.subscriptions).get());
+    expect(left, isEmpty);
 
     await app.stop();
   });

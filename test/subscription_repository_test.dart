@@ -106,25 +106,44 @@ void main() {
   });
 
   test(
-    'supprimer : disparaît à partir du mois, les mois cochés restent',
+    'archiver : le mois choisi est le dernier, les cochés restent',
     () async {
       final id = await netflix();
       await subs.setPaid(id, dec, true);
-      await subs.stop(id, jan);
-      expect(await subs.watchMonth(jan).first, isEmpty);
-      expect(await subs.watchMonth(feb).first, isEmpty);
-      expect((await subs.watchMonth(dec).first).single.paid, isTrue);
-      expect(
-        await expenses.watchDay(DateTime(2026, 12, 5)).first,
-        hasLength(1),
-      );
+      await subs.archive(id, dec);
 
-      // Supprimé le mois de son ajout : il disparaît tout à fait.
-      final other = await netflix(from: feb);
-      await subs.stop(other, feb);
-      expect(await db.select(db.subscriptions).get(), hasLength(1));
+      expect((await subs.watchMonth(dec).first).single.paid, isTrue);
+      expect(await subs.watchMonth(jan).first, isEmpty);
+      expect(await subs.watchArchived(dec).first, isEmpty);
+      final archived = await subs.watchArchived(jan).first;
+      expect(archived.single.$1.name, 'Netflix');
+      expect(archived.single.$2.id, loisirs.id);
+
+      // Plus de rappel après la fin.
+      final dues = await subs.unpaidDueDates(
+        DateTime(2027, 1, 1),
+        DateTime(2027, 3, 31),
+      );
+      expect(dues, isEmpty);
+
+      // Réactiver le remet en cours.
+      await subs.reactivate(id);
+      expect(await subs.watchMonth(feb).first, hasLength(1));
+      expect(await subs.watchArchived(feb).first, isEmpty);
     },
   );
+
+  test('supprimer pour de bon : les dépenses restent', () async {
+    final id = await netflix();
+    await subs.setPaid(id, dec, true);
+    await subs.setPrice(id, jan, 1599, now: DateTime(2026, 12, 15));
+    await subs.archive(id, jan);
+    await subs.delete(id);
+
+    expect(await db.select(db.subscriptions).get(), isEmpty);
+    expect(await db.select(db.subscriptionMonths).get(), isEmpty);
+    expect(await expenses.watchDay(DateTime(2026, 12, 5)).first, hasLength(1));
+  });
 
   test('supprimer sa catégorie range l’abonnement dans « Autre »', () async {
     final animaux = await CategoryRepository(db).add('Animaux', 0xFFE0B458);

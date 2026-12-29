@@ -89,12 +89,15 @@ rapide**, puis poser la pastille où l'on veut.
 - **Calendrier** : toucher un jour montre ses dépenses en dessous, et le +
   ajoute alors la dépense à ce jour ; en vue année, toucher un mois l'ouvre.
 - **Abonnements** : **Ajouter un abonnement** demande son nom, son prix, le
-  jour du prélèvement et sa catégorie. La case ronde le marque comme
+  jour du prélèvement (sur une petite grille de 1 à 31) et sa catégorie. La case ronde le marque comme
   prélevé et ajoute la dépense au calendrier ; la décocher la retire.
   Toucher le prix le change : pour le mois en cours, le nouveau prix vaut
   aussi pour les mois suivants, et le mois d'avant garde l'ancien. Toucher
-  l'abonnement le modifie ou le supprime (les mois déjà cochés restent). Les
-  flèches passent d'un mois à l'autre.
+  l'abonnement le modifie ; **Archiver** y marque la fin de l'abonnement (le
+  mois affiché est le dernier, les mois cochés restent). Les abonnements
+  archivés sont dans **Terminés**, repliable en bas de la page, d'où on peut
+  les réactiver ou les supprimer pour de bon. Les flèches passent d'un mois
+  à l'autre.
 - **Rappels** : le lendemain d'un prélèvement prévu, vers 10 h, une
   notification « Abonnement Netflix — Prélevé hier ? » invite à vérifier son
   compte. Elle ne vient pas si l'abonnement est déjà coché. Toucher la

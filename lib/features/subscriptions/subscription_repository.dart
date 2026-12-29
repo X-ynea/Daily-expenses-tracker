@@ -241,18 +241,43 @@ class SubscriptionRepository {
     });
   }
 
-  /// Arrête un abonnement à partir de [month] : il n'apparaît plus ce
-  /// mois-ci ni après. Les mois déjà cochés restent dans le calendrier.
-  /// S'il commençait ce mois-là, il est supprimé tout à fait.
-  Future<void> stop(int id, DateTime month) async {
-    month = monthOf(month);
-    final sub = await _subscription(id);
-    if (!sub.startMonth.isBefore(month)) {
-      await (_db.delete(_db.subscriptions)..where((s) => s.id.equals(id))).go();
-    } else {
-      await (_db.update(_db.subscriptions)..where((s) => s.id.equals(id)))
-          .write(SubscriptionsCompanion(endMonth: Value(month)));
-    }
+  /// Archive un abonnement (fin d'abonnement) : [month] est son dernier
+  /// mois ; il n'apparaît plus ensuite. Les mois cochés restent.
+  Future<void> archive(int id, DateTime month) =>
+      (_db.update(_db.subscriptions)..where((s) => s.id.equals(id))).write(
+        SubscriptionsCompanion(endMonth: Value(addMonths(monthOf(month), 1))),
+      );
+
+  /// Remet un abonnement archivé en cours.
+  Future<void> reactivate(int id) =>
+      (_db.update(_db.subscriptions)..where((s) => s.id.equals(id))).write(
+        const SubscriptionsCompanion(endMonth: Value(null)),
+      );
+
+  /// Supprime un abonnement pour de bon, avec ses prix mois par mois. Les
+  /// dépenses déjà ajoutées au calendrier restent.
+  Future<void> delete(int id) =>
+      (_db.delete(_db.subscriptions)..where((s) => s.id.equals(id))).go();
+
+  /// Les abonnements terminés au plus tard en [month], du plus récent au
+  /// plus ancien, avec leur catégorie.
+  Stream<List<(Subscription, Category)>> watchArchived(DateTime month) {
+    final s = _db.subscriptions;
+    final query =
+        _db.select(s).join([
+            innerJoin(
+              _db.categories,
+              _db.categories.id.equalsExp(s.categoryId),
+            ),
+          ])
+          ..where(s.endMonth.isSmallerOrEqualValue(monthOf(month)))
+          ..orderBy([OrderingTerm.desc(s.endMonth), OrderingTerm.asc(s.name)]);
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          (row.readTable(s), row.readTable(_db.categories)),
+      ],
+    );
   }
 
   /// Les prélèvements pas encore cochés, de [from] à [until] (inclus),

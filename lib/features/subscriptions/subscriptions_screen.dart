@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/providers.dart';
 import '../../app/theme.dart';
+import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/widgets/page_header.dart';
 import 'subscription_editor.dart';
@@ -86,9 +87,197 @@ class SubscriptionsScreen extends ConsumerWidget {
               ),
             ),
           ),
+          _ArchivedSection(month: month),
         ],
       ),
     );
+  }
+}
+
+/// En bas de page, repliable : les abonnements terminés, à réactiver ou à
+/// supprimer pour de bon.
+class _ArchivedSection extends ConsumerStatefulWidget {
+  const _ArchivedSection({required this.month});
+
+  final DateTime month;
+
+  @override
+  ConsumerState<_ArchivedSection> createState() => _ArchivedSectionState();
+}
+
+class _ArchivedSectionState extends ConsumerState<_ArchivedSection> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final archived =
+        ref.watch(archivedSubscriptionsProvider(widget.month)).value ??
+        const [];
+    if (archived.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: Material(
+        color: Cozy.card,
+        borderRadius: BorderRadius.circular(Cozy.radiusItem),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            InkWell(
+              onTap: () => setState(() => _open = !_open),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 14, 12, 14),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.inventory_2_outlined,
+                      color: Cozy.muted,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        'Terminés (${archived.length})',
+                        style: nunito(15, weight: 800, color: Cozy.muted),
+                      ),
+                    ),
+                    AnimatedRotation(
+                      turns: _open ? 0.5 : 0,
+                      duration: const Duration(milliseconds: 200),
+                      child: const Icon(
+                        Icons.expand_more_rounded,
+                        color: Cozy.muted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              alignment: Alignment.topCenter,
+              child: _open
+                  ? Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                      child: Column(
+                        children: [
+                          for (final (sub, category) in archived)
+                            _ArchivedRow(subscription: sub, category: category),
+                        ],
+                      ),
+                    )
+                  : const SizedBox(width: double.infinity),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ArchivedRow extends ConsumerWidget {
+  const _ArchivedRow({required this.subscription, required this.category});
+
+  final Subscription subscription;
+  final Category category;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lastMonth = addMonths(subscription.endMonth!, -1);
+    final until = DateFormat('MMMM y', 'fr_FR').format(lastMonth);
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Material(
+        color: Cozy.surface.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 8, 4, 8),
+          child: Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: Color(category.color),
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      subscription.name,
+                      style: nunito(15, weight: 800, color: Cozy.muted),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      'jusqu’en $until · ${formatEuros(subscription.amountCents)}',
+                      style: nunito(12, weight: 600, color: Cozy.muted),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Réactiver ${subscription.name}',
+                icon: const Icon(Icons.unarchive_outlined),
+                color: Cozy.sage,
+                onPressed: () => ref
+                    .read(subscriptionRepositoryProvider)
+                    .reactivate(subscription.id),
+              ),
+              IconButton(
+                tooltip: 'Supprimer ${subscription.name}',
+                icon: const Icon(Icons.delete_outline_rounded),
+                color: Cozy.danger,
+                onPressed: () => _delete(context, ref),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Cozy.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Cozy.radiusItem),
+        ),
+        title: Text(
+          'Supprimer « ${subscription.name} » ?',
+          style: nunito(18, weight: 800),
+        ),
+        content: Text(
+          'Il disparaît de tous les mois. Les dépenses déjà ajoutées au '
+          'calendrier restent.',
+          style: nunito(14, weight: 600),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            style: TextButton.styleFrom(foregroundColor: Cozy.muted),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Cozy.danger,
+              foregroundColor: Cozy.surface,
+            ),
+            child: const Text('Supprimer'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      await ref.read(subscriptionRepositoryProvider).delete(subscription.id);
+    }
   }
 }
 

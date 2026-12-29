@@ -148,3 +148,10 @@ final subscriptionMonthProvider =
       (ref, month) =>
           ref.watch(subscriptionRepositoryProvider).watchMonth(month),
     );
+
+/// Les abonnements terminés, vus depuis un mois.
+final archivedSubscriptionsProvider =
+    StreamProvider.family<List<(Subscription, Category)>, DateTime>(
+      (ref, month) =>
+          ref.watch(subscriptionRepositoryProvider).watchArchived(month),
+    );

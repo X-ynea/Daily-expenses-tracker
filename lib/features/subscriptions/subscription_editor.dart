@@ -123,37 +123,13 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> {
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        _Label(
-                          _isNew
-                              ? 'Prix par mois'
-                              : 'Prix (${monthLabel(widget.month)})',
-                        ),
-                        EurosField(controller: _price, error: _priceError),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const _Label('Prélevé le'),
-                        _DayPicker(
-                          day: _day,
-                          onChanged: (d) => setState(() => _day = d),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+              _Label(
+                _isNew ? 'Prix par mois' : 'Prix (${monthLabel(widget.month)})',
               ),
+              EurosField(controller: _price, error: _priceError),
+              const SizedBox(height: 12),
+              _Label('Prélevé le $_day de chaque mois'),
+              _DayGrid(day: _day, onChanged: (d) => setState(() => _day = d)),
               const SizedBox(height: 12),
               const _Label('Catégorie'),
               Material(
@@ -203,11 +179,11 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> {
                 children: [
                   if (!_isNew)
                     TextButton.icon(
-                      onPressed: _busy ? null : _stop,
-                      icon: const Icon(Icons.delete_outline_rounded),
-                      label: const Text('Supprimer'),
+                      onPressed: _busy ? null : _archive,
+                      icon: const Icon(Icons.inventory_2_outlined),
+                      label: const Text('Archiver'),
                       style: TextButton.styleFrom(
-                        foregroundColor: Cozy.danger,
+                        foregroundColor: Cozy.muted,
                         textStyle: nunito(15, weight: 800),
                       ),
                     ),
@@ -287,7 +263,8 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> {
     if (mounted) Navigator.of(context).pop();
   }
 
-  Future<void> _stop() async {
+  /// Fin d'abonnement : le mois affiché est le dernier.
+  Future<void> _archive() async {
     final editing = widget.editing!;
     final label = monthLabel(widget.month);
     final ok = await showDialog<bool>(
@@ -298,12 +275,12 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> {
           borderRadius: BorderRadius.circular(Cozy.radiusItem),
         ),
         title: Text(
-          'Supprimer « ${editing.subscription.name} » ?',
+          'Archiver « ${editing.subscription.name} » ?',
           style: nunito(18, weight: 800),
         ),
         content: Text(
-          'Il n’apparaîtra plus à partir de $label. Les mois d’avant déjà '
-          'cochés restent dans le calendrier.',
+          '$label sera son dernier mois. Il passera dans « Terminés », en '
+          'bas de la page, d’où tu pourras le réactiver ou le supprimer.',
           style: nunito(14, weight: 600),
         ),
         actions: [
@@ -315,21 +292,18 @@ class _SubscriptionEditorState extends ConsumerState<SubscriptionEditor> {
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
             style: FilledButton.styleFrom(
-              backgroundColor: Cozy.danger,
-              foregroundColor: Cozy.surface,
+              backgroundColor: Cozy.sage,
+              foregroundColor: Cozy.onSage,
             ),
-            child: const Text('Supprimer'),
+            child: const Text('Archiver'),
           ),
         ],
       ),
     );
     if (ok != true || !mounted) return;
-    final repo = ref.read(subscriptionRepositoryProvider);
-    // Coché ce mois-ci : la dépense du mois part avec l'abonnement.
-    if (editing.paid) {
-      await repo.setPaid(editing.subscription.id, widget.month, false);
-    }
-    await repo.stop(editing.subscription.id, widget.month);
+    await ref
+        .read(subscriptionRepositoryProvider)
+        .archive(editing.subscription.id, widget.month);
     if (mounted) Navigator.of(context).pop();
   }
 }
@@ -346,31 +320,66 @@ class _Label extends StatelessWidget {
   );
 }
 
-/// Le jour du mois, de 1 à 31.
-class _DayPicker extends StatelessWidget {
-  const _DayPicker({required this.day, required this.onChanged});
+/// Le jour du prélèvement : une petite grille de 1 à 31, comme un
+/// calendrier. Les jours 29 à 31 tombent le dernier jour des mois courts.
+class _DayGrid extends StatelessWidget {
+  const _DayGrid({required this.day, required this.onChanged});
 
   final int day;
   final ValueChanged<int> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<int>(
-      initialValue: day,
-      isExpanded: true,
-      menuMaxHeight: 320,
-      borderRadius: BorderRadius.circular(16),
-      dropdownColor: Cozy.surface,
-      style: nunito(16, weight: 800),
-      icon: const Icon(Icons.expand_more_rounded, color: Cozy.muted),
-      decoration: cozyInputDecoration(),
-      items: [
-        for (var d = 1; d <= 31; d++)
-          DropdownMenuItem(value: d, child: Text('$d du mois')),
-      ],
-      onChanged: (d) {
-        if (d != null) onChanged(d);
-      },
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: Cozy.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Cozy.inputBorder),
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final size = constraints.maxWidth / 7;
+          return Wrap(
+            children: [
+              for (var d = 1; d <= 31; d++)
+                SizedBox.square(
+                  dimension: size,
+                  child: Center(
+                    child: Semantics(
+                      button: true,
+                      selected: d == day,
+                      label: 'Le $d',
+                      excludeSemantics: true,
+                      child: InkResponse(
+                        onTap: () => onChanged(d),
+                        radius: size / 2,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 140),
+                          width: size - 6,
+                          height: size - 6,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: d == day ? Cozy.sage : Colors.transparent,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text(
+                            '$d',
+                            style: nunito(
+                              14,
+                              weight: d == day ? 800 : 700,
+                              color: d == day ? Cozy.onSage : Cozy.ink,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 }
