@@ -11,6 +11,7 @@ import '../../core/db/database.dart';
 import '../../core/money.dart';
 import '../../core/smiley_scale.dart';
 import '../../core/widgets/smiley.dart';
+import '../expenses/delete_expense.dart';
 import '../expenses/category_picker.dart';
 import '../expenses/expense_repository.dart';
 
@@ -165,6 +166,18 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
         'fr_FR',
       ).format(_day),
     );
+  }
+
+  /// Supprime la dépense modifiée ; « Annuler » reste proposé un moment.
+  Future<void> _delete() async {
+    final editing = widget.editing;
+    if (editing == null || _saving) return;
+    setState(() => _saving = true);
+    final messenger = ScaffoldMessenger.of(context);
+    final repo = ref.read(expenseRepositoryProvider);
+    HapticFeedback.mediumImpact();
+    Navigator.of(context).pop();
+    await deleteExpenseWithUndo(messenger, repo, editing.expense.id);
   }
 
   Future<void> _save() async {
@@ -382,18 +395,42 @@ class _QuickAddPanelState extends ConsumerState<QuickAddPanel> {
                 onKey: (k) => setState(() => _amount = applyKey(_amount, k)),
               ),
               const SizedBox(height: 14),
-              FilledButton(
-                onPressed: cents == 0 || _saving ? null : _save,
-                style: FilledButton.styleFrom(
-                  backgroundColor: Cozy.sage,
-                  foregroundColor: Cozy.onSage,
-                  disabledBackgroundColor: Cozy.card,
-                  disabledForegroundColor: Cozy.muted,
-                  minimumSize: const Size.fromHeight(54),
-                  shape: const StadiumBorder(),
-                  textStyle: nunito(17, weight: 800),
-                ),
-                child: Text(widget.editing == null ? 'Ajouter' : 'Enregistrer'),
+              Row(
+                children: [
+                  if (widget.editing != null) ...[
+                    OutlinedButton.icon(
+                      onPressed: _saving ? null : _delete,
+                      icon: const Icon(Icons.delete_outline_rounded),
+                      label: const Text('Supprimer'),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Cozy.danger,
+                        side: const BorderSide(color: Cozy.danger, width: 1.5),
+                        minimumSize: const Size(0, 54),
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        shape: const StadiumBorder(),
+                        textStyle: nunito(16, weight: 800),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: cents == 0 || _saving ? null : _save,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Cozy.sage,
+                        foregroundColor: Cozy.onSage,
+                        disabledBackgroundColor: Cozy.card,
+                        disabledForegroundColor: Cozy.muted,
+                        minimumSize: const Size.fromHeight(54),
+                        shape: const StadiumBorder(),
+                        textStyle: nunito(17, weight: 800),
+                      ),
+                      child: Text(
+                        widget.editing == null ? 'Ajouter' : 'Enregistrer',
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

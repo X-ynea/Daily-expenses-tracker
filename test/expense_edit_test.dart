@@ -2,34 +2,56 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/app_harness.dart';
 
-Future<void> _swipeOpen(WidgetTester tester, String reason) async {
-  await tester.drag(find.text(reason), const Offset(-200, 0));
-  await settle(tester);
-}
-
 void main() {
   setUpAll(setUpAppTests);
 
-  testWidgets('supprimer en glissant, puis annuler', (tester) async {
+  testWidgets('supprimer depuis la modification, puis annuler', (tester) async {
     final app = await AppHarness.start(tester);
     final today = DateTime.now();
     await app.run(
       () => app.repo.addExpense(amountCents: 280, reason: 'Café', at: today),
     );
-    expect(find.text('Café'), findsOneWidget);
 
-    await _swipeOpen(tester, 'Café');
-    await app.screenshot('swipe');
-    expect(find.text('Modifier'), findsNothing);
+    // Glisser ne fait plus rien.
+    await tester.drag(find.text('Café'), const Offset(-200, 0));
+    await settle(tester);
+    expect(find.text('Supprimer'), findsNothing);
+
+    await tester.tap(find.text('Café'));
+    await settle(tester);
+    await app.screenshot('modifier');
     await tester.tap(find.text('Supprimer'));
     await settle(tester);
 
+    expect(find.text('Modifier la dépense'), findsNothing);
     expect(find.text('Café'), findsNothing);
     expect(find.text('« Café » supprimée'), findsOneWidget);
 
     await tester.tap(find.text('Annuler'));
     await settle(tester);
     expect(find.text('Café'), findsOneWidget);
+
+    await app.stop();
+  });
+
+  testWidgets('le message « Annuler » part tout seul', (tester) async {
+    final app = await AppHarness.start(tester);
+    await app.run(
+      () => app.repo.addExpense(
+        amountCents: 280,
+        reason: 'Café',
+        at: DateTime.now(),
+      ),
+    );
+    await tester.tap(find.text('Café'));
+    await settle(tester);
+    await tester.tap(find.text('Supprimer'));
+    await settle(tester);
+    expect(find.text('« Café » supprimée'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await settle(tester);
+    expect(find.text('« Café » supprimée'), findsNothing);
 
     await app.stop();
   });
@@ -44,10 +66,8 @@ void main() {
       ),
     );
 
-    // Toucher la dépense ouvre la modification.
     await tester.tap(find.text('Déjeuner'));
     await settle(tester);
-
     expect(find.text('Modifier la dépense'), findsOneWidget);
     expect(find.text('13,90 €'), findsWidgets);
 
@@ -85,7 +105,6 @@ void main() {
     expect(find.text('Maison'), findsOneWidget);
     expect(find.text('Autre'), findsNothing);
 
-    // La prochaine dépense « Pressing » va directement dans Maison.
     final category = await app.run(() => app.repo.guessCategory('pressing'));
     expect(category.name, 'Maison');
 

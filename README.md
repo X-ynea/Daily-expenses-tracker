@@ -80,8 +80,9 @@ rapide**, puis poser la pastille où l'on veut.
 - **Ajouter une dépense** : le bouton **+** vert en bas de l'app, ou la
   pastille de l'écran d'accueil. Pour une dépense d'un autre jour, toucher
   « Aujourd'hui » sous le montant.
-- **Modifier** : toucher la dépense. **Supprimer** : la glisser vers la
-  gauche (« Annuler » reste proposé quelques secondes).
+- **Modifier** : toucher la dépense. **Supprimer** : toucher la dépense,
+  puis **Supprimer** à côté d'« Enregistrer » (« Annuler » reste proposé
+  quelques secondes).
 - **Corriger une catégorie** : toucher son étiquette sur la dépense. En bas
   de la liste, **Nouvelle catégorie** en crée une et y range la dépense.
 - **Jour** : le + ajoute au jour affiché, pratique pour rattraper un oubli
