@@ -13,7 +13,8 @@ val keystoreProperties = Properties().apply {
 
 android {
     namespace = "app.cozy.depenses_cozy"
-    compileSdk = flutter.compileSdkVersion
+    // flutter_local_notifications demande au moins l'API 37 pour compiler.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
