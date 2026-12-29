@@ -44,6 +44,27 @@ void main() {
     expect(lines.single.previousCents, isNull);
   });
 
+  test('ceux pas encore cochés en haut, puis par date', () async {
+    Future<int> add(String name, int day) => subs.add(
+      name: name,
+      amountCents: 1000,
+      dayOfMonth: day,
+      categoryId: loisirs.id,
+      fromMonth: dec,
+    );
+    final forfait = await add('Forfait', 2);
+    await add('Spotify', 20);
+    final salle = await add('Salle', 10);
+    await add('Netflix', 5);
+    await subs.setPaid(forfait, dec, true);
+    await subs.setPaid(salle, dec, true);
+
+    final names = [
+      for (final l in await subs.watchMonth(dec).first) l.subscription.name,
+    ];
+    expect(names, ['Netflix', 'Spotify', 'Forfait', 'Salle']);
+  });
+
   test('cocher ajoute la dépense au jour du prélèvement', () async {
     final id = await netflix();
     await subs.setPaid(id, dec, true);

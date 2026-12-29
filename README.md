@@ -89,7 +89,9 @@ rapide**, puis poser la pastille où l'on veut.
 - **Calendrier** : toucher un jour montre ses dépenses en dessous, et le +
   ajoute alors la dépense à ce jour ; en vue année, toucher un mois l'ouvre.
 - **Abonnements** : **Ajouter un abonnement** demande son nom, son prix, le
-  jour du prélèvement (sur une petite grille de 1 à 31) et sa catégorie. La case ronde le marque comme
+  jour du prélèvement (sur une petite grille de 1 à 31) et sa catégorie.
+  La liste montre d'abord ceux qui restent à cocher, puis ceux déjà
+  prélevés, chaque groupe par date de prélèvement. La case ronde le marque comme
   prélevé et ajoute la dépense au calendrier ; la décocher la retire.
   Toucher le prix le change : pour le mois en cours, le nouveau prix vaut
   aussi pour les mois suivants, et le mois d'avant garde l'ancien. Toucher

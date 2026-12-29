@@ -52,7 +52,8 @@ class SubscriptionRepository {
   final ExpenseRepository _expenses;
 
   /// Les abonnements en cours pendant [month], avec leur prix et leur
-  /// case cochée, du premier prélèvement du mois au dernier.
+  /// case cochée : ceux pas encore cochés en haut, puis par date de
+  /// prélèvement.
   Stream<List<SubscriptionLine>> watchMonth(DateTime month) {
     month = monthOf(month);
     final previous = addMonths(month, -1);
@@ -83,7 +84,7 @@ class SubscriptionRepository {
           ..orderBy([OrderingTerm.asc(s.dayOfMonth), OrderingTerm.asc(s.name)]);
 
     return query.watch().map((rows) {
-      return [
+      final lines = [
         for (final row in rows)
           () {
             final sub = row.readTable(s);
@@ -102,6 +103,15 @@ class SubscriptionRepository {
             );
           }(),
       ];
+      // Ceux qui restent à cocher d'abord ; dans chaque groupe, par date.
+      lines.sort(
+        (a, b) => a.paid != b.paid
+            ? (a.paid ? 1 : -1)
+            : a.subscription.dayOfMonth != b.subscription.dayOfMonth
+            ? a.subscription.dayOfMonth.compareTo(b.subscription.dayOfMonth)
+            : a.subscription.name.compareTo(b.subscription.name),
+      );
+      return lines;
     });
   }
 
